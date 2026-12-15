@@ -305,6 +305,12 @@ def resolve(run: str | Path) -> Path:
     rec = SESSIONS_DIR / str(run) / "record"
     if is_record(rec):
         return rec
+    from .experiment import run_folder
+
+    try:  # its number in `research runs` (1 = newest) or a part of the id
+        return run_folder(str(run))
+    except FileNotFoundError:
+        pass
     raise FileNotFoundError(f"no saved experiment, record folder or finished trading session called {run}")
 
 

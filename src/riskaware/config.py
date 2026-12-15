@@ -8,6 +8,7 @@ environment and are never written into the YAML.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from pathlib import Path
@@ -15,6 +16,8 @@ from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+log = logging.getLogger(__name__)
 
 RISKAWARE_HOME = Path(os.environ.get("RISKAWARE_HOME", "~/.riskaware")).expanduser()
 CONFIG_FILENAMES = ("riskaware.yaml", "riskaware.yml")
@@ -414,6 +417,26 @@ def load_dotenv_files(extra: list[Path] | None = None) -> list[Path]:
             load_dotenv(p, override=False)
             loaded.append(p)
     return loaded
+
+
+def load_key_file(path: str | Path, name: str) -> bool:
+    """Read one variable (an API key) from a .env file into this process, unless it is already set.
+
+    Lets an agent use a key that lives in another project's .env without copying it anywhere."""
+    if os.environ.get(name):
+        return True
+    p = Path(path).expanduser()
+    if not p.is_file():
+        log.warning("key file %s not found", p)
+        return False
+    try:
+        from dotenv import dotenv_values
+    except ImportError:  # pragma: no cover
+        return False
+    value = dotenv_values(p).get(name)
+    if value:
+        os.environ[name] = value
+    return bool(value)
 
 
 def find_config_file(explicit: str | Path | None = None) -> Path | None:

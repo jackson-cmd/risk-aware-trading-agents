@@ -14,7 +14,7 @@ Market regimes from VIX and the FOMC / CPI calendar · dip buying with an earnin
 
 [🌐 Website](https://jackson-cmd.github.io/risk-aware-trading-agents/) · [🏆 LLM leaderboard](https://jackson-cmd.github.io/risk-aware-trading-agents/leaderboard.html) · [中文说明 → README_zh.md](README_zh.md) · [🚀 Quick start](#-quick-start) · [🆕 What's new](#-whats-new) · [🔬 Research kit](#-research-kit) · [🔗 MCP](#-mcp-server) · [📸 Screenshots](#-screenshots) · [Changelog](CHANGELOG.md)
 
-[![CI](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml) [![PyPI 0.10.1](https://img.shields.io/badge/pypi-0.10.1-e5534b.svg)](https://pypi.org/project/risk-aware-trading-agents/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043.svg)](LICENSE) [![MCP server](https://img.shields.io/badge/MCP-server-24292f.svg)](#-mcp-server) [![Docker image](https://img.shields.io/badge/docker-ghcr.io-2496ed.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/pkgs/container/risk-aware-trading-agents) [![Dataset on Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-ffcc4d.svg)](https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark) [![English and Chinese](https://img.shields.io/badge/docs-English%20%7C%20%E4%B8%AD%E6%96%87-e3b341.svg)](README_zh.md)
+[![CI](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml) [![PyPI 0.11.0](https://img.shields.io/badge/pypi-0.11.0-e5534b.svg)](https://pypi.org/project/risk-aware-trading-agents/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043.svg)](LICENSE) [![MCP server](https://img.shields.io/badge/MCP-server-24292f.svg)](#-mcp-server) [![Docker image](https://img.shields.io/badge/docker-ghcr.io-2496ed.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/pkgs/container/risk-aware-trading-agents) [![Dataset on Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-ffcc4d.svg)](https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark) [![English and Chinese](https://img.shields.io/badge/docs-English%20%7C%20%E4%B8%AD%E6%96%87-e3b341.svg)](README_zh.md)
 
 <img src="site/assets/demo_en.gif" alt="A 16-second tour: the market regime, today's signals, how a decision was made, paper-trading agents ranked against SPY, a backtest, the news a backtest saw, cross-verified news, and a research run with its look-ahead check" width="100%">
 
@@ -44,6 +44,7 @@ riskaware agents run                  # let them trade once now
 riskaware agents schedule --install   # ...and every trading day from now on
 riskaware research run -s swing_trend # a strategy on the frozen 2026 market, with a look-ahead check
 riskaware research run -s swing_trend --period 2022   # the same in the 2022 bear market
+riskaware research grid -s swing_trend,swing_rsi2 --period 2026,2022,2020 -j 4   # many runs, one table
 ```
 
 **On your phone:** `riskaware phone on`, then scan the QR code it prints; the phone reaches this computer through Tailscale, at home or away, and logs in with an access code. [How →](#-on-your-phone)
@@ -83,17 +84,18 @@ For the daily paper-trading scheduler as well, put `riskaware.yaml` (from `riska
 
 ## 🆕 What's new
 
+- **0.11.0** · 🧪 **Experiments in one command, and LLM agents that say when their model is down**: `riskaware research grid` runs every strategy x period x parameter value, several at a time, into one table and CSV, each run with its look-ahead check; research runs turn news on only when you have the headlines; saved runs are numbered. An agent whose LLM stops answering (no key in the daily job, a renamed model) is now flagged in the log, the leaderboard and the dashboard, with the fix. [How →](#-research-kit)
 - **0.10.0** · 🗞️ **Open news you may share**: `riskaware news-history collect` gathers SEC, Federal Reserve, FDA, BEA, BLS and CFTC releases, every 8-K and GDELT's finance headlines, each with the time it was first seen, and `pull` brings them into your backtests. Only sources that allow republication are collected. [How →](docs/news-history.md#open-news-you-may-share)
 - **0.9.0** · 📱 **The dashboard on your phone, at home or away**: turn on phone access, scan the QR code, and your phone opens the dashboard running on your computer through Tailscale, logged in with an access code for 180 days; nothing is opened to the internet. `riskaware dashboard` now listens on 127.0.0.1, so the same Wi-Fi no longer gets in without a login. [How →](#-on-your-phone)
 - **0.8.0** · 🏆 **LLM trading agent leaderboard, rta-bench-1**: six models trade 2026, the 2022 bear market and the 2020 crash, blind and with names, with news replayed by publication time and realistic costs. Scored after each model's training cutoff, Claude Haiku 4.5 leads 2026 with **+7.2%**, still behind SPY's +12.1%. [Leaderboard →](https://jackson-cmd.github.io/risk-aware-trading-agents/leaderboard.html) Also new: the frozen 2022 and 2020 periods, realistic costs, return attribution (exposures and alpha), news factors, short selling and margin, a memory probe and prompt tests. The licensed headlines are no longer distributed with the package; the results and numbers stay public. Releases are no longer archived on Zenodo.
 - **0.7.2** · 🔗 **One step into Claude and other MCP clients**: the server is on the official MCP Registry, `uvx risk-aware-trading-agents mcp` starts it with nothing installed first, and every release carries a Claude Desktop extension (`.mcpb`) that installs when you open it. [How →](#-mcp-server)
 - **0.7.1** · 📦 **On PyPI and Docker**: `pip install risk-aware-trading-agents`, or run the dashboard or the MCP server from `ghcr.io/jackson-cmd/risk-aware-trading-agents` without installing Python; GitHub Codespaces opens the repository with everything installed. [How →](#-quick-start)
 - **0.7.0** · 🔬 **A frozen 2026 market for research**: point-in-time prices and VIX for the whole year ship with the package, and news is replayed by the minute it was published (the licensed headlines are not distributed after 0.7.2: bring your own). Ask what was known at any close, let Claude turn a strategy you describe into code and test it, or let an LLM trade the year step by step. Every run gets a look-ahead check and a record for papers; trend following made **+21.1%** against SPY's +12.1%. [How →](#-research-kit)
-- **0.6.3** · ⏳ **Long runs keep going in the background**: scans, backtests, agent runs and news fetches go on when you switch pages or reload, and a bar takes you back to the result.
 
 <details>
 <summary>Earlier releases</summary>
 
+- **0.6.3** · ⏳ **Long runs keep going in the background**: scans, backtests, agent runs and news fetches go on when you switch pages or reload, and a bar takes you back to the result.
 - **0.6.2** · ❓ **Every number explains itself**: a ? next to every card, column and field says what it is, how it is calculated and how to use it, in English and 中文. [See it →](#-screenshots)
 - **0.6.1** · 🔎 **The news behind every backtest trade**: pick a trade and see the headlines the backtest had at that close and the order it placed. [How →](docs/news-history.md#see-what-a-backtest-saw)
 - **0.6.0** · 🗞️ **2026 news replay**: 16,945 headlines and SEC filings for the 64 built-in stocks (bundled until 0.7.2; licensed, so no longer distributed). The agent with news made **+15.9%** against SPY's +12.1%, with a **-5.3%** drawdown against -8.9%. [Results →](#2026-so-far-with-news)
@@ -273,6 +275,8 @@ riskaware research day 2026-04-08 --symbols NVDA,TSLA           # everything kno
 riskaware research run --strategy swing_trend --split 2026-07-01
 riskaware research run --strategy swing_trend --period 2022     # the bear market
 riskaware research trade --llm ollama:qwen2.5:3b --universe core --blind --period 2020
+riskaware research grid -s swing_rsi2 --period 2026,2022,2020 --param entry=5,10 --param max_days=5,10 -j 4
+riskaware research runs --csv runs.csv                          # every saved run, numbered; report 1 = newest
 ```
 
 - **Point in time.** Signals at the close, orders at the next open: swing trading on daily bars. A headline counts only after it was published, and indicators only look back.
@@ -618,7 +622,7 @@ If you use the package or its frozen markets in your research, please cite the r
   title   = {Risk-Aware Trading Agents: AI trading agents for US stocks with point-in-time news backtesting},
   author  = {{Risk-Aware Trading Agents contributors}},
   year    = {2026},
-  version = {0.10.1},
+  version = {0.11.0},
   url     = {https://github.com/jackson-cmd/risk-aware-trading-agents}
 }
 ```

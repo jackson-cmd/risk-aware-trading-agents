@@ -2,6 +2,15 @@
 
 [中文](docs/zh/CHANGELOG.md)
 
+## 0.11.0 (2026-12-14)
+
+- **A failing LLM review is no longer silent.** When an agent's model does not answer (no key in the daily job, a model that is not installed or was renamed, a rate limit), the agent still trades its plain strategy, as before, but now says so: the daily log line and notification read `LLM answered 0/10 (no API key: ...)`, `riskaware agents list` marks the agent `LLM down` and prints since when, why and what to do, and the dashboard's Agents page shows a warning. `Arena.llm_health()` and the leaderboard rows (`llm_health`, also over MCP) carry the same. A request to OpenAI without a key now stops before it is sent and says which variable is missing.
+- **`riskaware agents llm NAME CHOICE --key-file PATH`** reads the API key from a `.env` file you already have on every run, so the daily job (which does not see your shell) finds it; the key is not copied into the agent's settings.
+- **`riskaware research grid`** runs every strategy x period x parameter value in one command, several at a time with `-j`, and writes one `grid.csv` and `grid.md` next to each run's full record and look-ahead check, e.g. `riskaware research grid -s swing_rsi2 --period 2026,2022,2020 --param entry=5,10 --param max_days=5,10 -j 4`. A misspelled parameter stops before anything runs and lists the ones the strategy takes. `riskaware strategies` now shows each strategy's parameters and their defaults.
+- **News in research runs follows what you have.** `--news` is now on by default only when the period's headline file is here; without it the run is made without news and says so, instead of running "with news" while seeing none. `--news` without the file stops with how to add it. A run that asked for news without the file is named `...-news-missing`, and `riskaware research runs` shows it as `on, no file` (older runs included).
+- **Saved runs are easier to find**: `riskaware research runs` numbers them (1 = newest) and shows the drawdown; the number, or any part of the id only one run has, works in `research report` and `research analyze`; `--csv FILE` writes every run with its settings and metrics.
+- `riskaware --version` works, and the help of `dashboard` and `mcp` names the extra they need again (`[dashboard]` and `[mcp]` were lost to the terminal's markup).
+
 ## 0.10.1 (2026-11-28)
 
 - **The public dataset Open Market News is gone.** `riskaware news-history pull` now imports a folder you collected (`--from`, by default `open-news`, the default of `collect --out`) and no longer downloads anything from GitHub; `--repo` is removed. `collect` is unchanged.

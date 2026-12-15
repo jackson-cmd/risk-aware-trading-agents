@@ -172,3 +172,145 @@ def draw(curves: dict[tuple, pd.Series], table: pd.DataFrame, path: Path) -> Non
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
+
+
+# --------------------------------------------------------------------------------------------- grid
+GRID_COLUMNS = ["strategy", "params", "period", "news", "total_return", "sharpe", "sharpe_ci95_low",
+                "sharpe_ci95_high", "max_drawdown", "round_trips", "win_rate", "avg_holding_days", "avg_exposure",
+                "beta", "alpha_annual", "p_sharpe_above_spy", "spy_total_return", "spy_sharpe",
+                "equal_weight_total_return", "leak_check", "run_id", "folder"]
+
+
+def parse_param_grid(items: list[str] | None) -> list[dict[str, Any]]:
+    """['fast=10,20', 'slow=50'] -> [{'fast': 10, 'slow': 50}, {'fast': 20, 'slow': 50}] (one dict per combination;
+    values are read as JSON when they can be: numbers, true/false, null; otherwise kept as text)."""
+    import itertools
+    import json
+
+    axes: dict[str, list[Any]] = {}
+    for item in items or []:
+        name, sep, values = item.partition("=")
+        name = name.strip()
+        if not sep or not name or not values.strip():
+            raise ValueError(f"--param takes name=value1,value2,..., got {item!r}")
+        vals = []
+        for v in values.split(","):
+            v = v.strip()
+            try:
+                vals.append(json.loads(v))
+            except ValueError:
+                vals.append(v)
+        axes[name] = vals
+    if not axes:
+        return [{}]
+    return [dict(zip(axes, combo, strict=True)) for combo in itertools.product(*axes.values())]
+
+
+def grid_jobs(strategies: list[str], periods: list[str], params: list[dict[str, Any]], news: str = "auto",
+              **settings: Any) -> list[dict[str, Any]]:
+    """The experiments of a grid: every strategy x period x parameter combination (x news on and off for
+    news="both"). ``news`` is auto (on where the period's headline file is here), on, off or both."""
+    from .periods import get_period
+
+    if news not in ("auto", "on", "off", "both"):
+        raise ValueError(f"news must be auto, on, off or both, not {news!r}")
+    for strategy in strategies:  # a misspelled parameter fails here, not after half the grid has run
+        for p in params:
+            check_params(strategy, p)
+    jobs = []
+    for period in periods:
+        per = get_period(period)
+        if news in ("on", "both") and not per.has_news:
+            from ..news.files import missing_message
+
+            raise ValueError(f"{per.name}: {missing_message(per.news)}")
+        flags = {"auto": [per.has_news], "on": [True], "off": [False], "both": [False, True]}[news]
+        for strategy in strategies:
+            for p in params:
+                for flag in flags:
+                    jobs.append({"strategy": strategy, "params": dict(p), "period": per.name, "news": flag,
+                                 **settings})
+    return jobs
+
+
+def check_params(strategy: str, params: dict[str, Any]) -> None:
+    """Raise ValueError when the strategy does not take these parameters (or does not exist)."""
+    from ..strategy import load_strategy
+    from .strategies import LONG_SHORT_STRATEGIES
+
+    cls = RESEARCH_STRATEGIES.get(strategy) or LONG_SHORT_STRATEGIES.get(strategy)
+    try:
+        cls(**params) if cls is not None else load_strategy(strategy, dict(params))
+    except (KeyError, TypeError, ImportError, FileNotFoundError) as exc:
+        raise ValueError(f"{strategy}: {exc}") from exc
+    except ValueError as exc:
+        known = sorted(getattr(cls, "default_params", {}) or {}) if cls is not None else []
+        raise ValueError(f"{exc}" + (f" (it takes: {', '.join(known)})" if known else "")) from exc
+
+
+def _job_name(job: dict[str, Any]) -> str:
+    import re
+
+    bits = [job["strategy"], job["period"], "news" if job["news"] else "nonews",
+            *(f"{k}-{v}" for k, v in sorted(job["params"].items()))]
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", "-".join(str(b) for b in bits))[:120]
+
+
+def run_grid_job(job: dict[str, Any], folder: str) -> dict[str, Any]:
+    """Run one experiment of a grid and return its row (module level, so a process pool can call it)."""
+    import json
+
+    exp = Experiment(**{k: v for k, v in job.items() if k != "name"}, label=job["strategy"])
+    r = run_experiment(exp, out_dir=Path(folder) / job["name"])
+    row = _row(r, bool(job["news"]))
+    row.update(params=json.dumps(job["params"], sort_keys=True) if job["params"] else "", period=job["period"],
+               spy_total_return=r.spy.get("total_return"), spy_sharpe=r.spy.get("sharpe"),
+               equal_weight_total_return=r.equal_weight.get("total_return"),
+               folder=str(Path(folder) / job["name"]))
+    return row
+
+
+def run_grid(jobs: list[dict[str, Any]], out_dir: str | Path | None = None, workers: int = 1,
+             progress: Callable[[str], None] | None = None) -> tuple[pd.DataFrame, Path]:
+    """Run the jobs (from grid_jobs), ``workers`` at a time, and write grid.csv and grid.md in one folder."""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+
+    folder = (Path(out_dir).expanduser() if out_dir
+              else RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-grid-{len(jobs)}-runs")
+    folder.mkdir(parents=True, exist_ok=True)
+    for job in jobs:
+        job["name"] = _job_name(job)
+    names = [j["name"] for j in jobs]
+    if len(set(names)) != len(names):
+        raise ValueError("two experiments of the grid would share a folder; list each value once")
+    rows: list[dict[str, Any]] = []
+    if workers <= 1:
+        for i, job in enumerate(jobs, 1):
+            if progress:
+                progress(f"{i}/{len(jobs)} {job['name']}")
+            rows.append(run_grid_job(job, str(folder)))
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(run_grid_job, job, str(folder)): job for job in jobs}
+            for i, fut in enumerate(as_completed(futures), 1):
+                rows.append(fut.result())
+                if progress:
+                    progress(f"{i}/{len(jobs)} done ({futures[fut]['name']})")
+    order = {n: i for i, n in enumerate(names)}
+    rows.sort(key=lambda r: order.get(Path(r["folder"]).name, 0))
+    table = pd.DataFrame(rows, columns=GRID_COLUMNS)
+    table.to_csv(folder / "grid.csv", index=False, float_format="%.6f")
+    (folder / "grid.md").write_text(grid_markdown(table), encoding="utf-8")
+    return table, folder
+
+
+def grid_markdown(t: pd.DataFrame) -> str:
+    lines = ["| Strategy | Params | Period | News | Return | Sharpe (95% interval) | Max drawdown | Trades | SPY | "
+             "Leak check |", "|---|---|---|---|---:|---:|---:|---:|---:|---|"]
+    for _, r in t.iterrows():
+        ci = f" ({_n(r['sharpe_ci95_low'])} to {_n(r['sharpe_ci95_high'])})" if _n(r["sharpe_ci95_low"]) else ""
+        lines.append(f"| {r['strategy']} | {r['params'] or ''} | {r['period']} | {'with' if r['news'] else 'without'} "
+                     f"| {_p(r['total_return'])} | {_n(r['sharpe'])}{ci} | {_p(r['max_drawdown'])} | "
+                     f"{_n(r['round_trips'], 0)} | {_p(r['spy_total_return'])} | "
+                     f"{r['leak_check'] if isinstance(r['leak_check'], str) else ''} |")
+    return "\n".join(lines) + "\n"

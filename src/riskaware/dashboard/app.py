@@ -696,6 +696,14 @@ def page_agents() -> None:
         ui.kpi("SPY", ui.pct(bench_ret, 2, True), L("since the first agent started", "自第一个智能体开始"), "",
                ui.tone(bench_ret), info=Q("spy_since")),
     ]) + "</div>")
+    for r in rows:  # an LLM agent whose reviews all fail trades its plain strategy: say so where it is seen
+        h = r.get("llm_health") or {}
+        if h.get("ok") is False:
+            info = a.llm_health(r["name"], LANG) or h
+            st.warning(L(f"**{r['name']}**: the LLM review has failed since {info.get('since')}, so it trades its "
+                         f"plain strategy without the review. {info.get('problem') or ''}",
+                         f"**{r['name']}**：LLM 复核从 {info.get('since')} 起一直失败，期间按原策略交易、没有复核。"
+                         f"{info.get('problem') or ''}"), icon=":material/warning:")
     H(ui.section(L("Leaderboard", "排行榜"), L("ranked by return since start", "按开始以来的收益排名"), Q("agent_card")))
     H(_agent_cards(rows))
     H(ui.section(L("Agent details", "智能体详情")))

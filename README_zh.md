@@ -12,7 +12,7 @@
 
 [🌐 项目主页](https://jackson-cmd.github.io/risk-aware-trading-agents/?lang=zh) · [🏆 LLM 模型榜单](https://jackson-cmd.github.io/risk-aware-trading-agents/zh/leaderboard.html) · [English → README.md](README.md) · [🚀 快速开始](#-快速开始) · [🆕 新功能](#-新功能) · [🔬 研究工具箱](#-研究工具箱) · [🔗 MCP](#-mcp-服务器) · [📸 截图](#-截图一览) · [更新记录](docs/zh/CHANGELOG.md)
 
-[![CI](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml) [![PyPI 0.10.1](https://img.shields.io/badge/pypi-0.10.1-e5534b.svg)](https://pypi.org/project/risk-aware-trading-agents/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043.svg)](LICENSE) [![MCP 服务器](https://img.shields.io/badge/MCP-%E6%9C%8D%E5%8A%A1%E5%99%A8-24292f.svg)](#-mcp-服务器) [![Docker 镜像](https://img.shields.io/badge/docker-ghcr.io-2496ed.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/pkgs/container/risk-aware-trading-agents) [![Dataset on Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-ffcc4d.svg)](https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark) [![中文和英文](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E4%B8%AD%E6%96%87%20%7C%20English-e3b341.svg)](README.md)
+[![CI](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/actions/workflows/ci.yml) [![PyPI 0.11.0](https://img.shields.io/badge/pypi-0.11.0-e5534b.svg)](https://pypi.org/project/risk-aware-trading-agents/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043.svg)](LICENSE) [![MCP 服务器](https://img.shields.io/badge/MCP-%E6%9C%8D%E5%8A%A1%E5%99%A8-24292f.svg)](#-mcp-服务器) [![Docker 镜像](https://img.shields.io/badge/docker-ghcr.io-2496ed.svg)](https://github.com/jackson-cmd/risk-aware-trading-agents/pkgs/container/risk-aware-trading-agents) [![Dataset on Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-ffcc4d.svg)](https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark) [![中文和英文](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E4%B8%AD%E6%96%87%20%7C%20English-e3b341.svg)](README.md)
 
 <img src="site/assets/demo_zh.gif" alt="16 秒导览：市场状态、今天的信号、一个决定是怎么做出来的、模拟盘智能体和 SPY 对比、回测、回测看到的新闻、交叉验证新闻，以及一次带防偷看检查的研究实验" width="100%">
 
@@ -42,6 +42,7 @@ riskaware --lang zh agents run        # 现在让它们交易一次
 riskaware agents schedule --install   # 以后每个交易日自动交易
 riskaware --lang zh research run -s swing_trend   # 在冻结的 2026 年市场上跑一个策略，带防偷看检查
 riskaware --lang zh research run -s swing_trend --period 2022   # 同一个策略放到 2022 年熊市里
+riskaware --lang zh research grid -s swing_trend,swing_rsi2 --period 2026,2022,2020 -j 4   # 一批实验，一张表
 ```
 
 **在手机上用：** 运行 `riskaware phone on`，扫它打印的二维码；手机通过 Tailscale 连回这台电脑，在家在外都行，用访问码登录。[怎么用 →](#-在手机上用)
@@ -81,17 +82,18 @@ docker run -i --rm ghcr.io/jackson-cmd/risk-aware-trading-agents mcp            
 
 ## 🆕 新功能
 
+- **0.11.0** · 🧪 **一条命令跑完一批实验；LLM 智能体的模型出问题会说出来**：`riskaware research grid` 把「策略 × 时段 × 参数值」全部跑一遍，可以同时跑几个，汇总成一张表和一个 CSV，每次运行都带防偷看检查；研究实验只在你有新闻数据时才打开新闻；存下的实验都有编号。智能体的 LLM 不再回答时（每日任务读不到 key、模型改了名），日志、排行榜和看板都会标出来并给出修法。[怎么用 →](#-研究工具箱)
 - **0.10.0** · 🗞️ **可以分享的公开新闻**：`riskaware news-history collect` 收集 SEC、美联储、FDA、BEA、BLS 和 CFTC 的发布、所有 8-K 和 GDELT 的财经标题，每条都记下第一次收到的时间，`pull` 把它们导入你的回测。只收允许转载的来源。[怎么用 →](docs/zh/news-history.md#可以分享的公开新闻)
 - **0.9.0** · 📱 **在手机上用看板，在家在外都行**：打开手机访问、扫二维码，手机就通过 Tailscale 打开电脑上运行的看板，用访问码登录一次保持 180 天，不向公网开放任何端口。`riskaware dashboard` 现在只监听 127.0.0.1，同一个 Wi-Fi 里的人不登录就进不来了。[怎么用 →](#-在手机上用)
 - **0.8.0** · 🏆 **LLM 交易智能体榜单 rta-bench-1**：六个模型在 2026 年、2022 年熊市和 2020 年暴跌上交易，盲测和实名各一次，新闻按发布时间回放，成交成本按真实情况算。按训练截止日之后计分，Claude Haiku 4.5 以 2026 年 **+7.2%** 领先，仍跑输 SPY 的 +12.1%。[看榜单 →](https://jackson-cmd.github.io/risk-aware-trading-agents/zh/leaderboard.html) 另外新增：2022 和 2020 两个冻结时段、真实成交成本、收益归因（暴露和 alpha）、新闻因子、做空和保证金、记忆检测和 prompt 测试。有许可限制的新闻标题不再随包分发，结论和数字照旧公开；发布的版本不再存档到 Zenodo。
 - **0.7.2** · 🔗 **一步接入 Claude 和其他 MCP 客户端**：服务器上了官方 MCP Registry，`uvx risk-aware-trading-agents mcp` 不用先安装就能启动，每个版本还附带 Claude Desktop 扩展（`.mcpb`），打开就能装。[怎么用 →](#-mcp-服务器)
 - **0.7.1** · 📦 **上架 PyPI 和 Docker**：`pip install risk-aware-trading-agents` 就能装；不想装 Python，也可以直接用 `ghcr.io/jackson-cmd/risk-aware-trading-agents` 跑网页看板或 MCP 服务器；在 GitHub Codespaces 里打开整个仓库，依赖都已装好。[怎么用 →](#-快速开始)
 - **0.7.0** · 🔬 **冻结的 2026 年市场，供研究用**：全年按时间点记录的价格和 VIX 随安装包提供，新闻按发布的那一分钟回放（0.7.2 之后不再分发有许可限制的标题，需要你自己的新闻）。可以查任意一天收盘时已知的信息，可以让 Claude 把你描述的策略写成代码并测试，也可以让 LLM 一步一步把这一年交易一遍。每次运行都做防偷看检查，并留下可以用于论文的记录；趋势跟随赚了 **+21.1%**，同期 SPY 是 +12.1%。[怎么用 →](#-研究工具箱)
-- **0.6.3** · ⏳ **长任务在后台接着跑**：扫描、回测、运行智能体和获取新闻，切到别的页面或刷新都不会中断，跑完点提示条就回到结果。
 
 <details>
 <summary>更早的版本</summary>
 
+- **0.6.3** · ⏳ **长任务在后台接着跑**：扫描、回测、运行智能体和获取新闻，切到别的页面或刷新都不会中断，跑完点提示条就回到结果。
 - **0.6.2** · ❓ **每个数字都能点开看说明**：每张卡片、每一列、每个输入框旁边都有 ?，说明它是什么、怎么算、怎么用，中英文都有。[看截图 →](#-截图一览)
 - **0.6.1** · 🔎 **每笔回测交易背后的新闻**：选一笔交易，就能看到回测在那天收盘时看到的标题，以及第二天下的单。[怎么用 →](docs/zh/news-history.md#查看回测看到的新闻)
 - **0.6.0** · 🗞️ **2026 年新闻回放**：内置 64 只股票的 16,945 条标题和 SEC 公告（0.7.2 及以前随包提供；有许可限制，现在不再分发）。带新闻的智能体赚了 **+15.9%**，同期 SPY +12.1%；最大回撤 **-5.3%**，SPY 是 -8.9%。[看结果 →](#2026-年至今带新闻)
@@ -271,6 +273,8 @@ riskaware research day 2026-04-08 --symbols NVDA,TSLA           # 那天收盘�
 riskaware research run --strategy swing_trend --split 2026-07-01
 riskaware research run --strategy swing_trend --period 2022     # 熊市
 riskaware research trade --llm ollama:qwen2.5:3b --universe core --blind --period 2020
+riskaware research grid -s swing_rsi2 --period 2026,2022,2020 --param entry=5,10 --param max_days=5,10 -j 4
+riskaware research runs --csv runs.csv                          # 全部实验，带编号；report 1 是最新的
 ```
 
 - **按时间点。** 收盘出信号，次日开盘成交：基于日线的波段交易。标题发布之后才算数，技术指标只往回看。
@@ -619,7 +623,7 @@ docker/             Dockerfile 和 docker-compose.yml
   title   = {Risk-Aware Trading Agents: AI trading agents for US stocks with point-in-time news backtesting},
   author  = {{Risk-Aware Trading Agents contributors}},
   year    = {2026},
-  version = {0.10.1},
+  version = {0.11.0},
   url     = {https://github.com/jackson-cmd/risk-aware-trading-agents}
 }
 ```
