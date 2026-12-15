@@ -105,7 +105,10 @@ class YahooPrices:
                 sliced[sym] = part
         return sliced
 
-    def _download(self, symbols: list[str], start: date, end: date) -> dict[str, pd.DataFrame]:
+    def _download(self, symbols: list[str], start: date, end: date, *, retry: bool = True) -> dict[str, pd.DataFrame]:
+        """One batch from Yahoo. Symbols the threaded download dropped are asked for once more, one thread at a
+        time: on a fresh machine yfinance's threads can collide on its own cache ("database is locked"), and a
+        sector ETF that goes missing silently changes breadth, the fear and greed gauge and the regime."""
         try:
             import yfinance as yf
         except ImportError as exc:  # pragma: no cover
@@ -120,7 +123,7 @@ class YahooPrices:
                     auto_adjust=True,
                     progress=False,
                     group_by="ticker",
-                    threads=True,
+                    threads=retry,
                     actions=False,
                 )
                 break
@@ -149,6 +152,10 @@ class YahooPrices:
             if not df.empty:
                 out[symbols[0]] = df
         missing = [s for s in symbols if s not in out]
+        if missing and retry:
+            time.sleep(1)
+            out.update(self._download(missing, start, end, retry=False))
+            missing = [s for s in symbols if s not in out]
         if missing:
             log.info("no Yahoo data for: %s", ", ".join(missing))
         return out

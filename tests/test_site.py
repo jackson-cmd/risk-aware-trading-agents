@@ -88,7 +88,7 @@ def test_market_block_renders_both_languages():
     snap = {
         "as_of": "2026-12-14", "generated": "2026-12-14T21:50Z", "regime": "RISK_OFF", "since": "2026-12-10",
         "days": 3, "before": {"regime": "UNCERTAIN", "days": 5},
-        "readings": {"vix": 24.6, "vix_ratio": 0.98, "fear_greed": 11.0, "cnn_fear_greed": None, "breadth": 4 / 11,
+        "readings": {"sectors": 10, "vix": 24.6, "vix_ratio": 0.98, "fear_greed": 11.0, "cnn_fear_greed": None, "breadth": 0.3,
                      "spy_trend": "mixed", "spy_vs_ema200": -0.044, "credit_z": -3.0, "risk_score": 60.0},
         "events": [{"day": "2026-12-15", "kind": "PPI", "time": "08:30 ET", "estimated": False},
                    {"day": "2026-12-31", "kind": "NFP", "time": "08:30 ET", "estimated": True}],
@@ -103,5 +103,6 @@ def test_market_block_renders_both_languages():
     assert "Jobs report (date estimated)" in en and "+13.2% (SPY +3.6%)" in en
     assert "今天的市场：避险" in zh and "2026 年 12 月 14 日（周一）" in zh and "非农就业报告（预估日期）" in zh
     assert "CNN" not in en  # a reading that did not load is left out, not shown as nan
+    assert "3 / 10" in en and "3 / 10" in zh  # breadth out of the sectors that loaded, not a fixed 11
     for block in (en, zh):
         assert "<svg" in block and block.count('class="r') >= 4 and "nan" not in block
