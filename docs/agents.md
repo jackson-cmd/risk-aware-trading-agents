@@ -86,7 +86,9 @@ Every run stores, for each buy candidate, the setups and reasons, the risk manag
 - Terminal: `riskaware agents why NAME [SYMBOL]`; add `--prompt` to print the prompt and the raw reply.
 - Claude: the `agent_decisions` MCP tool.
 
-The daily job reads the same `.env` as your manual runs, so keep `OPENAI_API_KEY` in the folder where you ran `riskaware agents schedule --install` or in `~/.riskaware/.env`. Without a key the agent still trades, without the review.
+The daily job reads the same `.env` as your manual runs, so keep `OPENAI_API_KEY` in the folder where you ran `riskaware agents schedule --install` or in `~/.riskaware/.env`, or point the agent at a `.env` you already have: `riskaware agents llm NAME openai:gpt-5.6-luna --key-file ~/work/.env` reads the key from that file on every run without copying it.
+
+When the model does not answer (no key, a local model that is not installed, a model name the CLI no longer knows, a rate limit), the agent still trades its plain strategy, and says so: the daily log and notification show `LLM answered 0/10 (...)`, `riskaware agents list` marks the agent `LLM down` with since when and what to do, and the dashboard's Agents page shows a warning. Check a choice before you give it to an agent with `riskaware llm-check CHOICE`.
 
 ## How the daily run works
 

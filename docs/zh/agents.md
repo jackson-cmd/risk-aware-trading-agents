@@ -86,7 +86,9 @@ riskaware agents llm steady claude-cli:sonnet
 - 命令行：`riskaware agents why 名字 [股票代码]`；加 `--prompt` 打印 prompt 和原始回复。
 - Claude：MCP 工具 `agent_decisions`。
 
-每日后台任务和手动运行读的是同一个 `.env`，所以把 `OPENAI_API_KEY` 放在执行 `riskaware agents schedule --install` 的那个文件夹，或者 `~/.riskaware/.env` 里。没有 key 时智能体照样交易，只是不经过复核。
+每日后台任务和手动运行读的是同一个 `.env`，所以把 `OPENAI_API_KEY` 放在执行 `riskaware agents schedule --install` 的那个文件夹，或者 `~/.riskaware/.env` 里；也可以让智能体直接读你已有的 `.env`：`riskaware agents llm 名字 openai:gpt-5.6-luna --key-file ~/work/.env` 每次运行都从那个文件读 key，不会复制它。
+
+模型没有回答时（没有 key、本地模型没安装、命令行工具不认识这个模型名、被限流），智能体照样按原策略交易，但会说出来：每日日志和通知显示 `LLM answered 0/10 (...)`，`riskaware agents list` 把它标成 `LLM down` 并写出从哪天开始、怎么修，看板的智能体页顶部显示警告。给智能体换模型前，先用 `riskaware llm-check 选择` 测一下。
 
 ## 每日自动运行是怎么工作的
 

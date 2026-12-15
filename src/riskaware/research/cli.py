@@ -1,4 +1,4 @@
-"""``riskaware research``: the frozen 2026 market from the command line."""
+"""``riskaware research``: the frozen 2026, 2022 and 2020 markets from the command line."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from rich.markup import escape
 from rich.table import Table
 
 app = typer.Typer(no_args_is_help=True, help=(
-    "Experiments on the frozen 2026 market: point-in-time data, a look-ahead check and citable records. "
-    "/ 冻结的 2026 年市场：按日期查询、防偷看检查、可引用的实验记录"))
+    "Experiments on three frozen markets (2026, the 2022 bear market, the 2020 crash): point-in-time data, a "
+    "look-ahead check and citable records. / 冻结的 2026、2022、2020 三段市场：按日期查询、防偷看检查、可引用的实验记录"))
 console = Console()
 
 
@@ -38,6 +38,31 @@ def L(en: str, zh: str) -> str:
 
 WEEKDAYS_ZH = {"Monday": "周一", "Tuesday": "周二", "Wednesday": "周三", "Thursday": "周四", "Friday": "周五",
                "Saturday": "周六", "Sunday": "周日"}
+
+
+NEWS_HELP = ("Replay the period's headlines (default: on when you have a copy of them, else off; the headlines "
+             "are licensed and not distributed)")
+
+
+def _resolve_news(news: Optional[bool], period: str) -> bool:
+    """--news/--no-news, or the default: on when the period's headline file is here, else off with a note.
+
+    Asking for news without the file stops, so a run is never labelled "with news" when it saw none."""
+    from ..news.files import missing_message
+    from .periods import get_period
+
+    per = get_period(period)
+    if news is False or per.has_news:
+        return bool(news is not False)
+    if news is None:
+        console.print("[dim]" + escape(L(f"News off: no copy of {per.news} here (the headlines are licensed and not "
+                                         "distributed). Bring your own and pass --news: docs/news-history.md",
+                                         f"新闻关闭：本机没有 {per.news}（新闻标题有许可限制，不随包分发）。"
+                                         "自己准备一份后加 --news：docs/zh/news-history.md")) + "[/]")
+        return False
+    console.print("[red]" + escape(L(missing_message(per.news), missing_message(per.news, zh=True))) + "[/]")
+    console.print(L("Run without news with --no-news.", "不带新闻运行：加 --no-news。"))
+    raise typer.Exit(2)
 
 
 def _pct(v: Any, sign: bool = True) -> str:
@@ -243,7 +268,7 @@ def run_cmd(
     end: Optional[str] = typer.Option(None, help="YYYY-MM-DD (default: the period's last day)"),
     universe: str = typer.Option("megacap", help="megacap, tech, defensive, core, sectors, etf"),
     symbols: Optional[str] = typer.Option(None, help="Comma-separated symbols instead of a universe"),
-    news: bool = typer.Option(True, "--news/--no-news"),
+    news: Optional[bool] = typer.Option(None, "--news/--no-news", help=NEWS_HELP),
     execution: str = typer.Option("plain", help="plain (the strategy's own rules) or risk_aware"),
     mode: str = typer.Option("long_only", help=MODE_HELP),
     mode_params: Optional[str] = typer.Option(None, help=MODE_PARAMS_HELP),
@@ -271,6 +296,7 @@ def run_cmd(
     except ValueError as exc:
         console.print(f"[red]{escape(str(exc))}[/]")
         raise typer.Exit(2) from exc
+    news = _resolve_news(news, per.name)
     settings = dict(params=p, period=per.name, start=start, end=end, universe=None if syms else universe, symbols=syms,
                     news=news,
                     execution=execution, profile=profile, max_positions=max_positions, position_size=position_size,
@@ -330,22 +356,122 @@ def baselines_cmd(
     console.print(f"{L('Folder', '文件夹')}: {folder}", soft_wrap=True)
 
 
+@app.command("grid")
+def grid_cmd(
+    strategies: str = typer.Option(..., "--strategy", "-s", help="One or more strategies, comma-separated: built-in "
+                                                                  "names or path/to/file.py[:Class]"),
+    periods: str = typer.Option("2026", "--period", help="One or more of 2026, 2022, 2020, comma-separated"),
+    param: Optional[list[str]] = typer.Option(None, "--param", "-p", help="A parameter and the values to try, e.g. "
+                                                                        "--param fast=10,20 --param slow=50,100 "
+                                                                        "(every combination is run)"),
+    news: str = typer.Option("auto", help="auto (on where you have the headlines), on, off, or both (each run "
+                                          "with and without)"),
+    universe: str = typer.Option("megacap"),
+    symbols: Optional[str] = typer.Option(None, help="Comma-separated symbols instead of a universe"),
+    execution: str = typer.Option("plain", help="plain or risk_aware"),
+    mode: str = typer.Option("long_only", help=MODE_HELP),
+    max_positions: int = typer.Option(10),
+    costs: str = typer.Option("fixed", help=COSTS_HELP),
+    split: Optional[str] = typer.Option(None, help="Out-of-sample start, the same for every period"),
+    leak_check: bool = typer.Option(True, "--leak-check/--no-leak-check"),
+    jobs: int = typer.Option(1, "--jobs", "-j", help="Experiments at once (processes); 0 = one per CPU core"),
+    out: Optional[Path] = typer.Option(None, help="Folder (default ~/.riskaware/research/runs/<time>-grid-<n>-runs)"),
+    as_json: bool = typer.Option(False, "--json"),
+) -> None:
+    """Every strategy x period x parameter value in one go, with one table and one CSV. / 批量实验：策略 × 时段 × 参数
+
+    Each experiment keeps its full record (and its look-ahead check) in a subfolder; grid.csv has one row per run.
+    Example: riskaware research grid -s swing_trend,swing_rsi2 --period 2026,2022,2020 -j 4"""
+    import os
+
+    from .compare import grid_jobs, parse_param_grid, run_grid
+    from .experiment import COST_MODELS
+
+    strats = [x.strip() for x in strategies.split(",") if x.strip()]
+    pers = [x.strip() for x in periods.split(",") if x.strip()]
+    syms = [x.strip().upper() for x in symbols.split(",")] if symbols else None
+    try:
+        if costs not in COST_MODELS:
+            raise ValueError(f"--costs must be one of {', '.join(COST_MODELS)}")
+        combos = parse_param_grid(param)
+        todo = grid_jobs(strats, pers, combos, news=news, universe=None if syms else universe, symbols=syms,
+                         execution=execution, mode=mode, max_positions=max_positions, costs=costs, split=split,
+                         leak_check=leak_check)
+    except ValueError as exc:
+        console.print(f"[red]{escape(str(exc))}[/]")
+        raise typer.Exit(2) from exc
+    workers = jobs if jobs > 0 else (os.cpu_count() or 1)
+    workers = max(1, min(workers, len(todo)))
+    console.print(L(f"{len(todo)} experiments, {workers} at a time", f"{len(todo)} 个实验，同时跑 {workers} 个"))
+    t0 = time.time()
+    try:
+        with console.status("...") as st:
+            table, folder = run_grid(todo, out_dir=out, workers=workers, progress=lambda m: st.update(escape(m)))
+    except (ValueError, KeyError, FileNotFoundError, TypeError) as exc:
+        console.print(f"[red]{escape(str(exc))}[/]")
+        raise typer.Exit(2) from exc
+    if as_json:
+        console.print_json(table.to_json(orient="records"))
+        return
+    t = Table()
+    for col, right in ((L("Strategy", "策略"), False), (L("Params", "参数"), False), (L("Period", "时段"), False),
+                       (L("News", "新闻"), False), (L("Return", "收益"), True), ("Sharpe", True),
+                       (L("Max DD", "最大回撤"), True), (L("Trades", "交易"), True), ("SPY", True),
+                       (L("Leak check", "防偷看"), False)):
+        t.add_column(col, justify="right" if right else "left")
+    for _, r in table.iterrows():
+        t.add_row(escape(str(r["strategy"])), escape(str(r["params"] or "")), str(r["period"]),
+                  L("with", "开") if r["news"] else L("without", "关"), _pct(r["total_return"]), _num(r["sharpe"]),
+                  _pct(r["max_drawdown"]), _num(r["round_trips"], 0), _pct(r["spy_total_return"]),
+                  str(r["leak_check"] or "-"))
+    console.print(t)
+    console.print(f"{L('Folder', '文件夹')}: {folder}  (grid.csv, grid.md)", soft_wrap=True)
+    console.print(f"[dim]{time.time() - t0:.0f} s · " + L("compare the runs: ", "分析这些实验：")
+                  + escape(f"riskaware research analyze {folder}") + "[/]", soft_wrap=True)
+
+
 @app.command("runs")
-def runs_cmd(limit: int = typer.Option(20)) -> None:
-    """Saved experiments, newest first. / 已保存的实验"""
+def runs_cmd(limit: int = typer.Option(20, help="How many, newest first (0 = all)"),
+             csv: Optional[Path] = typer.Option(None, "--csv", help="Also write every listed run, with its settings "
+                                                                   "and metrics, to this CSV file")) -> None:
+    """Saved experiments, newest first. / 已保存的实验
+
+    The number in the first column works wherever a run id does: `riskaware research report 1` is the newest."""
     from .experiment import list_runs
 
+    runs = list_runs(limit or None)
+    if not runs:
+        console.print(L("No saved experiments yet: `riskaware research run`.", "还没有实验：`riskaware research run`。"))
+        return
     t = Table()
-    for col in ("Run", "Strategy", "Period", "News", "Return", "Sharpe", "SPY", "Leak check"):
-        t.add_column(col)
-    for r in list_runs(limit):
-        t.add_row(r["run_id"], str(r["strategy"]), r["period"], str(r["news"]), _pct(r["total_return"]),
-                  _num(r["sharpe"]), _pct(r["spy_total_return"]), str(r["leak_check"]))
+    for col, right in (("#", True), (L("Strategy", "策略"), False), (L("Period", "时段"), False),
+                       (L("News", "新闻"), False), (L("Return", "收益"), True), ("Sharpe", True),
+                       (L("Max DD", "最大回撤"), True), ("SPY", True), (L("Leak check", "防偷看"), False)):
+        t.add_column(col, justify="right" if right else "left", no_wrap=col != L("Strategy", "策略"))
+    for i, r in enumerate(runs, 1):
+        news = {"on": L("on", "开"), "off": L("off", "关"), "on, no file": L("on, no file", "开，但没有文件")}.get(
+            str(r["news"]), str(r["news"]))
+        params = "" if r.get("params") in (None, "{}") else f" [dim]{escape(str(r['params']))}[/]"
+        t.add_row(str(i), escape(str(r["strategy"])) + params, str(r.get("period_name") or r["period"]),
+                  ("[yellow]" + news + "[/]") if r["news"] == "on, no file" else news, _pct(r["total_return"]),
+                  _num(r["sharpe"]), _pct(r.get("max_drawdown")), _pct(r["spy_total_return"]),
+                  str(r["leak_check"] or "-"))
     console.print(t)
+    if csv is not None:
+        import pandas as pd
+
+        csv.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(runs).to_csv(csv, index=False)
+        console.print(f"{L('Wrote', '已写入')} {csv}", soft_wrap=True)
+    console.print("[dim]" + L("`riskaware research report 1` prints the newest run's report; `--csv runs.csv` writes "
+                              "them all with their settings.",
+                              "`riskaware research report 1` 打印最新一次的报告；`--csv runs.csv` 连同设置全部导出。")
+                  + "[/]")
 
 
 @app.command("report")
-def report_cmd(run_id: str) -> None:
+def report_cmd(run_id: str = typer.Argument(..., help="Run id, its number in `research runs` (1 = newest) or a part "
+                                                      "of the id")) -> None:
     """Print the report of a saved experiment. / 打印一次实验的报告"""
     from .experiment import load_report
 
@@ -396,7 +522,7 @@ def trade_cmd(
     end: Optional[str] = typer.Option(None),
     decide_every: int = typer.Option(5, help="Trading days between decisions (5 = weekly)"),
     blind: bool = typer.Option(False, help="Hide tickers, company names and dates from the model"),
-    news: bool = typer.Option(True, "--news/--no-news"),
+    news: Optional[bool] = typer.Option(None, "--news/--no-news", help=NEWS_HELP),
     max_positions: int = typer.Option(5),
     base_url: Optional[str] = typer.Option(None, help="For compat:model, the server's URL"),
     mode: str = typer.Option("long_only", help=MODE_HELP),
@@ -414,6 +540,7 @@ def trade_cmd(
         text = ", ".join(f"{o.get('action')} {o.get('symbol')}" for o in orders) or L("hold", "持有")
         console.print(f"[dim]{obs['day']}[/] {escape(text)}")
 
+    news = _resolve_news(news, period)
     policy = llm_policy(llm, base_url=base_url, on_reply=show, mode=mode)
     exp = Experiment(period=period, start=start, end=end, universe=None if syms else universe, symbols=syms,
                      news=news, max_positions=max_positions, label=f"llm-{llm.split(':')[0]}", mode=mode)

@@ -92,8 +92,25 @@ riskaware research run --strategy swing_rsi2 --split 2026-07-01
 riskaware research run --strategy swing_trend --period 2022          # the 2022 bear market
 riskaware research run --code my_strategy.py --universe tech --no-news
 riskaware research baselines --period 2020   # the five swing strategies, with and without news
-riskaware research runs               # saved experiments
+riskaware research runs               # saved experiments, numbered (1 = newest); --csv runs.csv exports them
+riskaware research report 1           # the newest run's report; analyze 1 for what it made its money on
 ```
+
+### Many runs at once
+
+`riskaware research grid` runs every strategy x period x parameter value and puts them in one table. Each run keeps its own folder, record and look-ahead check; the grid folder adds `grid.csv` (one row per run, with SPY and the equal-weight list) and `grid.md`. `-j` runs several at once in separate processes (`-j 0`: one per CPU core); a misspelled parameter stops the grid before anything runs. `riskaware strategies` lists each strategy's parameters and their defaults.
+
+```bash
+riskaware research grid -s swing_trend,swing_rsi2 --period 2026,2022,2020 -j 4
+riskaware research grid -s swing_rsi2 --param entry=5,10 --param max_days=5,10,20 --period 2026,2022 -j 4
+riskaware research grid -s swing_news --news both --period 2026     # each run with and without news
+```
+
+`--news` is `auto` by default (on where you have the period's headline file), `on`, `off` or `both`. Eighteen runs with their look-ahead checks take about a minute with `-j 0` on a laptop with 12 cores.
+
+### News on or off
+
+The headlines behind the published results are licensed and not distributed, so `--news` is on by default only when the period's headline file is on your computer (`riskaware research data` says which ones are). Without it, `research run` and `research trade` run without news and print a note; `--news` without the file stops and says how to add one. A run that asked for news without having it (from Python, or before 0.11.0) is named `...-news-missing` and listed as `on, no file`, so a result is never mistaken for one made with news.
 
 ```python
 from riskaware.research import Experiment, run_experiment
@@ -108,7 +125,7 @@ print(r.summary()["metrics"], r.leak, r.folder)
 | `period` | `2026` | `2026`, `2022` or `2020` |
 | `start`, `end` | the period's test window | Any days of the period's data after its first warm-up year |
 | `universe` / `symbols` | `megacap` | megacap, tech, defensive, core, sectors, etf, or a list |
-| `news` | on | Replay the period's news |
+| `news` | on | Replay the period's news (the command line's default is on only when you have the headline file) |
 | `execution` | `plain` | `plain` trades exactly what the strategy says: equal-size positions, at most `max_positions` (10), long only, sells before buys. `risk_aware` adds the package's risk manager (cash floor, regime limits, tranches, caps) |
 | `mode` | `long_only` | Plain execution's account: `long_short` adds short positions without leverage, `margin` a Reg T margin account (up to 2x, margin calls); fees, interest and the rules in [short-margin.md](short-margin.md) |
 | `split` | none | First day of the out-of-sample part; the report shows both parts |

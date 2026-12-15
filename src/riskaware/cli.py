@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import typer
 from rich.console import Console
@@ -65,12 +65,20 @@ def T(key: str, **kw) -> str:
     return i18n.t(key, S.lang, **kw)
 
 
+def _print_version(value: bool) -> None:
+    if value:
+        typer.echo(f"risk-aware-trading-agents {__version__}")
+        raise typer.Exit()
+
+
 @app.callback()
 def main_callback(
     config: Optional[str] = typer.Option(None, "--config", "-c", help="Path to riskaware.yaml"),
     lang: Optional[str] = typer.Option(None, "--lang", "-l", help="en | zh"),
     profile: Optional[str] = typer.Option(None, "--profile", "-p", help="conservative | balanced | aggressive"),
     verbose: bool = typer.Option(False, "--verbose", "-v"),
+    show_version: bool = typer.Option(False, "--version", "-V", is_eager=True, callback=lambda v: _print_version(v),
+                                      help="Show the version and exit."),
 ) -> None:
     setup_logging("INFO" if verbose else "WARNING")
     S.config_path = config
@@ -645,15 +653,21 @@ def backtest(
 @app.command()
 def strategies() -> None:
     """List built-in strategies. / 内置策略"""
-    from .strategy import list_strategies
+    from .strategy.loader import BUILTIN
 
+    zh = S.lang == "zh"
     tbl = Table()
-    tbl.add_column("name")
-    tbl.add_column("description")
-    for name, desc in list_strategies().items():
-        tbl.add_row(name, desc)
+    tbl.add_column("名称" if zh else "name", no_wrap=True)
+    tbl.add_column("说明" if zh else "description")
+    tbl.add_column("参数（默认值）" if zh else "parameters (default)")
+    for name, cls in BUILTIN.items():
+        params = ", ".join(f"{k}={v}" for k, v in (cls.default_params or {}).items() if k not in ("news",))
+        tbl.add_row(name, cls.description, f"[dim]{escape(params)}[/]")
     console.print(tbl)
-    console.print("Write your own: riskaware new-strategy my_strategy")
+    console.print("自己写一个：riskaware new-strategy my_strategy；在冻结市场上调参：riskaware research grid -s 名称 "
+                  "--param 参数=值1,值2" if zh else
+                  "Write your own: riskaware new-strategy my_strategy. Try parameter values on the frozen markets: "
+                  "riskaware research grid -s NAME --param name=value1,value2")
 
 
 @app.command("lab")
@@ -780,7 +794,7 @@ def dashboard(
         None, "--host", help="Listen address. 127.0.0.1 (the default) lets only this computer in; 0.0.0.0 also the "
                              "same Wi-Fi. Phones elsewhere: see `riskaware phone`. / 监听地址"),
 ) -> None:
-    """Open the web dashboard (needs the [dashboard] extra). / 打开网页看板"""
+    """Open the web dashboard (needs the \\[dashboard] extra). / 打开网页看板"""
     if importlib.util.find_spec("streamlit") is None:
         console.print('Install it first: pip install "risk-aware-trading-agents[dashboard]"', markup=False)
         raise typer.Exit(1)
@@ -925,7 +939,7 @@ def phone_tailscale(port: int = typer.Option(8501, help="The dashboard's port"),
 
 @app.command()
 def mcp() -> None:
-    """Serve the agents to Claude or any MCP client over stdio (needs the [mcp] extra). / MCP 服务器"""
+    """Serve the agents to Claude or any MCP client over stdio (needs the \\[mcp] extra). / MCP 服务器"""
     if importlib.util.find_spec("mcp") is None:
         console.print('Install it first: pip install "risk-aware-trading-agents[mcp]"', style="red", markup=False)
         raise typer.Exit(1)
@@ -1043,14 +1057,32 @@ def _lb_table(rows: list[dict], title: str) -> Table:
     for r in rows:
         ret, day = r["return"], r["day"]
         bench = r["benchmark_return"]
+        down = (r.get("llm_health") or {}).get("ok") is False
         tbl.add_row(str(r["rank"]), r["name"] + ("" if r["enabled"] else " (off)"),
-                    r["strategy"] + (f" + {r['llm']}" if r.get("llm") else ""),
+                    r["strategy"] + (f" + {r['llm']}" if r.get("llm") else "")
+                    + ((" [red](LLM 不可用)[/]" if zh else " [red](LLM down)[/]") if down else ""),
                     _PROFILE_ZH.get(r["profile"], r["profile"]) if zh else r["profile"],
                     fmt_money(r["equity"]), f"[{'green' if ret >= 0 else 'red'}]{ret * 100:+.2f}%[/]",
                     f"[{'green' if day >= 0 else 'red'}]{day * 100:+.2f}%[/]", f"{round(r['max_drawdown'] * 100, 1) + 0.0:.1f}%",
                     "n/a" if bench is None else f"{(ret - bench) * 100:+.2f} pp", fmt_pct(r["invested"]),
                     str(r["days"]), r["last_run"] or "-")
     return tbl
+
+
+def _print_llm_problems(arena: Any, names: list[str]) -> None:
+    """One yellow line per agent whose LLM review is failing: since when, why, and what to do."""
+    zh = S.lang == "zh"
+    for name in names:
+        h = arena.llm_health(name, S.lang) or {}
+        if h.get("ok") is not False:
+            continue
+        since = h.get("since") or "?"
+        problem = h.get("problem") or ""
+        h["problem"] = problem[:1].upper() + problem[1:]
+        console.print(f"[yellow]{escape(name)}: "
+                      + (f"LLM 复核从 {since} 起一直失败，期间按原策略交易，没有复核。{escape(h.get('problem') or '')}"
+                         if zh else f"the LLM review has failed since {since}, so the agent trades its plain "
+                                    f"strategy without it. {escape(h.get('problem') or '')}") + "[/]")
 
 
 @agents_app.callback()
@@ -1072,7 +1104,9 @@ def agents_list() -> None:
         return
     with console.status("Loading SPY for comparison..."):
         bench = arena.benchmark()
-    console.print(_lb_table(arena.leaderboard(bench), "Paper-trading agents" if S.lang == "en" else "模拟盘智能体"))
+    rows = arena.leaderboard(bench)
+    console.print(_lb_table(rows, "Paper-trading agents" if S.lang == "en" else "模拟盘智能体"))
+    _print_llm_problems(arena, [r["name"] for r in rows if (r.get("llm_health") or {}).get("ok") is False])
     st = arena.schedule_status()
     from .arena import state_text
     from .scheduler import installed
@@ -1153,14 +1187,22 @@ def agents_llm(name: str, choice: str = typer.Argument(..., help="openai:gpt-5.6
                                                                   "codex-cli, gemini-cli, off, or config"),
                base_url: Optional[str] = typer.Option(None, "--base-url"),
                key_env: Optional[str] = typer.Option(None, "--key-env"),
-               command: Optional[str] = typer.Option(None, "--command", help="for the -cli choices")) -> None:
+               command: Optional[str] = typer.Option(None, "--command", help="for the -cli choices"),
+               key_file: Optional[Path] = typer.Option(None, "--key-file", help="a .env file holding the key, read "
+                                                       "on every run (the daily job does not see your shell); the "
+                                                       "key is not copied")) -> None:
     """Give an agent an LLM review board, or turn it off. / 设置智能体的 LLM 复核"""
     try:
-        spec = _arena().set_llm(name, None if choice == "config" else choice, base_url, key_env, command)
+        spec = _arena().set_llm(name, None if choice == "config" else choice, base_url, key_env, command,
+                                str(key_file) if key_file else None)
     except (KeyError, ValueError) as exc:
         console.print(f"[red]{exc.args[0] if exc.args else exc}[/]")
         raise typer.Exit(1) from exc
-    console.print(f"{spec.name}: LLM " + (spec.llm or "as in the config"))
+    console.print(f"{spec.name}: LLM " + (spec.llm or "as in the config")
+                  + (f" (key from {spec.llm_key_file})" if spec.llm_key_file else ""))
+    if spec.llm and spec.llm != "off":
+        console.print("[dim]" + ("先测一下：" if S.lang == "zh" else "Test it first: ")
+                      + escape(f"riskaware llm-check {spec.llm}") + "[/]")
 
 
 @agents_app.command("why")
@@ -1324,6 +1366,13 @@ def agents_run(
         if verbose and r.report is not None:
             _print_report(r.report)
     console.print(tbl)
+    for r in runs:
+        if r.llm_failed:
+            console.print(f"[yellow]{escape(r.name)}: "
+                          + (f"LLM 只回答了 {r.llm_asked - r.llm_failed}/{r.llm_asked} 次复核"
+                             if S.lang == "zh" else
+                             f"the LLM answered {r.llm_asked - r.llm_failed} of {r.llm_asked} reviews")
+                          + (f" ({escape(r.llm_problem)})" if r.llm_problem else "") + "[/]")
     if not dry_run:
         arena.log("manual run:\n" + "\n".join(r.summary() for r in runs))
     if any(not r.ok for r in runs):

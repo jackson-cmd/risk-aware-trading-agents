@@ -78,8 +78,25 @@ riskaware research run --strategy swing_rsi2 --split 2026-07-01
 riskaware research run --strategy swing_trend --period 2022          # 2022 年熊市
 riskaware research run --code my_strategy.py --universe tech --no-news
 riskaware research baselines --period 2020   # 五种波段策略，开和不开新闻
-riskaware research runs               # 已保存的实验
+riskaware research runs               # 已保存的实验，带编号（1 是最新的）；--csv runs.csv 导出
+riskaware research report 1           # 最新一次的报告；analyze 1 看它靠什么赚钱
 ```
+
+### 一次跑很多组
+
+`riskaware research grid` 把「策略 × 时段 × 参数值」全部跑一遍，汇总成一张表。每次运行都有自己的文件夹、记录和防偷看检查；批量文件夹里另有 `grid.csv`（每次运行一行，附 SPY 和等权组合）和 `grid.md`。`-j` 用几个进程同时跑（`-j 0`：每个 CPU 核一个）；参数名写错会在开跑前就停下。`riskaware strategies` 列出每个策略的参数和默认值。
+
+```bash
+riskaware research grid -s swing_trend,swing_rsi2 --period 2026,2022,2020 -j 4
+riskaware research grid -s swing_rsi2 --param entry=5,10 --param max_days=5,10,20 --period 2026,2022 -j 4
+riskaware research grid -s swing_news --news both --period 2026     # 每组开和不开新闻各跑一次
+```
+
+`--news` 默认 `auto`（本机有这个时段的新闻文件就开），也可以是 `on`、`off` 或 `both`。在 12 核笔记本上用 `-j 0`，18 次运行连同防偷看检查大约一分钟。
+
+### 新闻开还是关
+
+公开结果背后的新闻标题有许可限制、不分发，所以只有本机有这个时段的新闻文件时，`--news` 才默认打开（`riskaware research data` 会列出有哪些）。没有文件时，`research run` 和 `research trade` 不带新闻运行，并打印一行说明；没有文件却加了 `--news` 会停下并说明怎么补。要了新闻却没有文件的实验（从 Python 调用，或 0.11.0 以前的版本）名字以 `...-news-missing` 结尾，列表里显示「开，但没有文件」，不会被当成带新闻的结果。
 
 ```python
 from riskaware.research import Experiment, run_experiment
@@ -94,7 +111,7 @@ print(r.summary()["metrics"], r.leak, r.folder)
 | `period` | `2026` | `2026`、`2022` 或 `2020` |
 | `start`、`end` | 该时段的测试区间 | 该时段数据里第一年预热期之后的任意日期 |
 | `universe` / `symbols` | `megacap` | megacap、tech、defensive、core、sectors、etf，或一组代码 |
-| `news` | 开 | 回放该时段的新闻 |
+| `news` | 开 | 回放该时段的新闻（命令行只在本机有新闻文件时默认打开） |
 | `execution` | `plain` | `plain` 完全照策略说的做：等额仓位，最多 `max_positions`（10）个，只做多，先卖后买。`risk_aware` 加上本项目的风控（现金底线、市场状态限制、分批、上限） |
 | `mode` | `long_only` | 纯执行的账户类型：`long_short` 可以做空、不加杠杆，`margin` 是 Reg T 保证金账户（最多 2 倍，会追加保证金）；费用、利息和规则见 [short-margin.md](short-margin.md) |
 | `split` | 无 | 样本外的第一天；报告会分两段列出 |

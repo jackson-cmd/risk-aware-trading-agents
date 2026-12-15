@@ -68,6 +68,37 @@ def llm_config(choice: str, base: LLMConfig | None = None, base_url: str | None 
     return c
 
 
+def explain_error(error: str | None, model: str | None = None, lang: str = "en") -> str:
+    """A failed review's error in one short line that says what to do, e.g. 'no API key: ...'."""
+    if not error:
+        return ""
+    e, zh = error.lower(), lang == "zh"
+    name = model or "the model"
+    if "didn't provide an api key" in e or "not set" in e and "key" in e or "missing api key" in e:
+        return ("没有 API key：这次运行读不到密钥。放进 ~/.riskaware/.env，或者 riskaware agents llm 名字 选择 --key-file 你的.env"
+                if zh else "no API key: this run could not read one. Put it in ~/.riskaware/.env, or point the agent "
+                           "at your .env with riskaware agents llm NAME CHOICE --key-file PATH")
+    if "http 401" in e or "http 403" in e or "invalid api key" in e or "incorrect api key" in e:
+        return "API key 被拒绝：检查密钥是否有效" if zh else "the API key was refused: check that it is still valid"
+    if "not found, try pulling" in e:
+        return (f"Ollama 里没有 {name}：运行 ollama pull {name}" if zh
+                else f"{name} is not installed in Ollama: run ollama pull {name}")
+    if "not recognized" in e or "invalid model" in e or "model_not_found" in e or "does not exist" in e:
+        return (f"不认识模型 {name}：用 riskaware agents llm 名字 换一个模型" if zh
+                else f"the model {name} is not recognized: pick another with riskaware agents llm NAME CHOICE")
+    if "http 429" in e or "rate limit" in e or "quota" in e:
+        return "被限流或额度用完" if zh else "rate limited or out of quota"
+    if "connection refused" in e or "connectionerror" in e or "failed to establish" in e:
+        return ("连不上模型服务：本地模型要先运行 ollama serve" if zh
+                else "could not reach the model server (for a local model, run ollama serve)")
+    if "timeout" in e or "timed out" in e:
+        return "模型没有按时回复" if zh else "the model did not answer in time"
+    if "no such file" in e or "filenotfounderror" in e or "command not found" in e:
+        return "找不到命令行工具：检查 llm_command 或 PATH" if zh else "the command-line tool was not found (check PATH)"
+    first = " ".join(error.split())
+    return first[:140] + ("…" if len(first) > 140 else "")
+
+
 def make_provider(cfg: LLMConfig):
     if not cfg.enabled:
         return None
@@ -89,5 +120,5 @@ def make_reviewer(cfg: LLMConfig) -> LLMReviewer | None:
     return LLMReviewer(provider, cfg) if provider is not None else None
 
 
-__all__ = ["LLMReviewer", "LLMVerdict", "ReviewRecord", "llm_config", "make_provider", "make_reviewer",
-           "parse_choice"]
+__all__ = ["LLMReviewer", "LLMVerdict", "ReviewRecord", "explain_error", "llm_config", "make_provider",
+           "make_reviewer", "parse_choice"]

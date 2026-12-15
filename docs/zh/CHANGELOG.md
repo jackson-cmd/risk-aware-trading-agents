@@ -2,6 +2,15 @@
 
 [English](../../CHANGELOG.md)
 
+## 0.11.0（2026-12-14）
+
+- **LLM 复核失败不再悄无声息。** 智能体的模型没有回答时（每日任务里读不到 key、模型没安装或改了名、被限流），智能体照旧按原策略交易，但现在会说出来：每日日志和通知写 `LLM answered 0/10 (no API key: ...)`；`riskaware agents list` 把它标成 `LLM down`，并写出从哪天开始、原因和修法；看板的智能体页顶部显示警告。`Arena.llm_health()` 和排行榜每行的 `llm_health`（MCP 也能拿到）给出同样的信息。没有 key 时请求 OpenAI 会在发出前停下，并说出缺的是哪个变量。
+- **`riskaware agents llm 名字 选择 --key-file 路径`**：每次运行都从你已有的 `.env` 文件里读 API key，每日任务（看不到你的终端环境）也能读到；key 不会复制进智能体的设置。
+- **`riskaware research grid`**：一条命令跑完「策略 × 时段 × 参数值」的全部组合，`-j` 同时跑几个，每次运行保留完整记录和防偷看检查，另外汇总成一个 `grid.csv` 和 `grid.md`，例如 `riskaware research grid -s swing_rsi2 --period 2026,2022,2020 --param entry=5,10 --param max_days=5,10 -j 4`。参数名写错会在开跑前停下，并列出这个策略能调的参数。`riskaware strategies` 现在也列出每个策略的参数和默认值。
+- **研究实验的新闻开关跟着你手上的数据走。** 只有本机有这个时段的新闻文件时，`--news` 才默认打开；没有就不带新闻运行并说明原因，不再出现标着「带新闻」、其实一条新闻都没看到的实验。没有文件却加了 `--news` 会停下并说明怎么补。要了新闻却没有文件的实验，名字以 `...-news-missing` 结尾，`riskaware research runs` 显示为「开，但没有文件」（旧实验也一样）。
+- **更容易找到存下的实验**：`riskaware research runs` 给每次实验编号（1 是最新的）并显示最大回撤；`research report` 和 `research analyze` 可以直接用编号，或者只有一个实验含有的一段 id；`--csv 文件` 把全部实验连同设置和指标导出。
+- `riskaware --version` 可以用了；`dashboard` 和 `mcp` 的帮助文字重新写出需要哪个 extra（`[dashboard]`、`[mcp]` 之前被终端的格式标记吃掉了）。
+
 ## 0.10.1（2026-11-28）
 
 - **公开数据集 Open Market News 已删除。** `riskaware news-history pull` 现在只导入你自己收集的目录（`--from`，默认 `open-news`，和 `collect --out` 的默认值一样），不再从 GitHub 下载；去掉了 `--repo`。`collect` 不变。

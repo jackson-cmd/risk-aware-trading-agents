@@ -32,7 +32,15 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import marketcal as mc
-from .config import PROFILE_PRESETS, RISKAWARE_HOME, AppConfig, BrokerConfig, StrategyConfig, load_config
+from .config import (
+    PROFILE_PRESETS,
+    RISKAWARE_HOME,
+    AppConfig,
+    BrokerConfig,
+    StrategyConfig,
+    load_config,
+    load_key_file,
+)
 from .types import Quote
 
 log = logging.getLogger(__name__)
@@ -78,6 +86,7 @@ class AgentSpec(BaseModel):
     llm_base_url: str | None = None
     llm_key_env: str | None = None
     llm_command: str | None = None  # claude-cli / codex-cli / gemini-cli: the executable or a wrapper
+    llm_key_file: str | None = None  # a .env file to read the API key from on every run (the key is not copied)
     created: str = Field(default_factory=lambda: mc.now_ny().date().isoformat())
 
     @field_validator("name")
@@ -147,12 +156,24 @@ class AgentRun:
     errors: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     report: Any = None
+    llm_asked: int = 0  # LLM reviews this run asked for
+    llm_failed: int = 0  # ...and how many got no usable answer (the agent then trades without the review)
+    llm_problem: str | None = None  # the first failure, as a short line that says what to do
+
+    @property
+    def llm_down(self) -> bool:
+        """Every review of this run failed: the agent traded as its plain strategy."""
+        return self.llm_asked > 0 and self.llm_failed == self.llm_asked
 
     def summary(self) -> str:
         if not self.ok:
             return f"{self.name}: FAILED {'; '.join(self.errors)[:300]}"
         eq = f"${self.equity:,.0f}" if self.equity is not None else "n/a"
-        return f"{self.name}: {self.regime} · equity {eq} · {self.signals} signals · {self.filled}/{self.orders} filled"
+        line = f"{self.name}: {self.regime} · equity {eq} · {self.signals} signals · {self.filled}/{self.orders} filled"
+        if self.llm_failed:
+            line += (f" · LLM answered {self.llm_asked - self.llm_failed}/{self.llm_asked}"
+                     + (f" ({self.llm_problem})" if self.llm_problem else ""))
+        return line
 
 
 class QuoteCache:
@@ -289,11 +310,16 @@ class Arena:
         self.add(spec.model_copy(update={"enabled": enabled}), overwrite=True)
 
     def set_llm(self, name: str, choice: str | None, base_url: str | None = None, key_env: str | None = None,
-                command: str | None = None) -> AgentSpec:
-        """Give an agent an LLM review (``provider:model``), turn it off (``off``) or follow the config (None)."""
+                command: str | None = None, key_file: str | None = None) -> AgentSpec:
+        """Give an agent an LLM review (``provider:model``), turn it off (``off``) or follow the config (None).
+
+        ``key_file`` is a .env file the key is read from on every run (the daily job does not see your shell)."""
         spec = self.get(name)
+        if key_file and not Path(key_file).expanduser().is_file():
+            raise ValueError(f"no file at {key_file}")
         new = AgentSpec(**{**spec.model_dump(), "llm": choice, "llm_base_url": base_url, "llm_key_env": key_env,
-                           "llm_command": command})
+                           "llm_command": command,
+                           "llm_key_file": str(Path(key_file).expanduser().resolve()) if key_file else None})
         return self.add(new, overwrite=True)
 
     def decisions(self, name: str, symbol: str | None = None, limit: int = 50,
@@ -343,7 +369,53 @@ class Arena:
 
             c.llm = llm_config(spec.llm, base=c.llm, base_url=spec.llm_base_url, key_env=spec.llm_key_env,
                                command=spec.llm_command)
+        if c.llm.enabled and spec.llm_key_file:
+            load_key_file(spec.llm_key_file, c.llm.api_key_env)
         return c
+
+    @staticmethod
+    def _explain(spec: AgentSpec, error: str | None, lang: str = "en") -> str:
+        from .llm import explain_error
+
+        model = spec.llm.split(":", 1)[1] if spec.llm and ":" in spec.llm else None
+        return explain_error(error, model, lang)
+
+    def llm_health(self, name: str, lang: str = "en") -> dict[str, Any] | None:
+        """Whether the agent's LLM review is working, from its journal: None when the agent has no LLM.
+
+        ``ok`` is False when every review of the latest run that asked for one failed; ``since`` is then the day of
+        the first failure after the last answered review, and ``problem`` says what to do."""
+        spec = self.get(name)
+        if spec.llm == "off" or (spec.llm is None and not self.base_cfg.llm.enabled):
+            return None
+        from .journal import Journal
+
+        jpath = self.dir(name) / "journal.db"
+        if not jpath.is_file():
+            return {"ok": None, "since": None, "last_ok": None, "problem": None}
+        j = Journal(jpath)
+        try:
+            rows = j.llm_reviews(400)  # newest first
+        finally:
+            j.close()
+        if not rows:
+            return {"ok": None, "since": None, "last_ok": None, "problem": None}
+
+        def failed(r: dict[str, Any]) -> bool:
+            return r.get("adjustment") is None and r.get("veto") is None
+
+        latest = [r for r in rows if r["run_id"] == rows[0]["run_id"]]
+        ok_rows = [r for r in rows if not failed(r)]
+        last_ok = ok_rows[0]["ts"][:10] if ok_rows else None
+        if not all(failed(r) for r in latest):
+            return {"ok": True, "since": None, "last_ok": last_ok, "problem": None}
+        streak = []
+        for r in rows:
+            if not failed(r):
+                break
+            streak.append(r)
+        return {"ok": False, "since": streak[-1]["ts"][:10], "last_ok": last_ok,
+                "problem": self._explain(spec, latest[0].get("error"), lang), "error": latest[0].get("error")}
 
     def broker_for(self, spec: AgentSpec, quote_fn: Callable[[list[str]], dict[str, Quote]] | None = None):
         from .brokers.paper import PaperBroker
@@ -432,11 +504,13 @@ class Arena:
         except Exception as exc:  # one broken agent must not stop the others
             log.exception("agent %s failed", spec.name)
             return AgentRun(spec.name, ok=False, errors=[f"{type(exc).__name__}: {exc}"])
+        failed = [r for r in rep.llm_reviews if r.verdict is None]
         run = AgentRun(spec.name, ok=not rep.errors, regime=rep.market.regime.value if rep.market else None,
                        equity=rep.account.equity if rep.account else None, orders=len(rep.approved),
                        filled=sum(1 for r in rep.submitted if r.status.value == "FILLED"),
                        blocked=len(rep.blocked), signals=len(rep.signals), errors=list(rep.errors),
-                       notes=list(rep.notes), report=rep)
+                       notes=list(rep.notes), report=rep, llm_asked=len(rep.llm_reviews), llm_failed=len(failed),
+                       llm_problem=self._explain(spec, failed[0].error) if failed else None)
         if mode == "paper" and run.ok:
             snap = self.snapshot(spec, quotes, run.regime)
             run.equity = snap["equity"]
@@ -516,6 +590,7 @@ class Arena:
                 "ran_today": str(last_row.get("date", "")) == mc.now_ny().date().isoformat()
                 or (spec.name in last.get("done", []) and last.get("date") == mc.now_ny().date().isoformat()),
                 "benchmark_return": bench_ret,
+                "llm_health": self.llm_health(spec.name),
             })
         rows.sort(key=lambda r: (-r["return"], r["name"]))
         for i, r in enumerate(rows, 1):

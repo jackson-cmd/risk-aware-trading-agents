@@ -561,7 +561,8 @@ def _decisions_frame(rec: Recorder, plan: RecordingPlanner) -> pd.DataFrame:
 
 def _run_id(exp: Experiment, name: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", (exp.label or name).lower()).strip("-")[:40] or "run"
-    news = "news" if exp.news else "nonews"
+    news = ("nonews" if not exp.news else  # news asked for but no headline file: say so in the folder name
+            "news" if exp.extra_news or get_period(exp.period).has_news else "news-missing")
     costs = "-realistic" if exp.costs == "realistic" else ""
     mode = "" if exp.mode == "long_only" else "-" + exp.mode.replace("_", "-")
     return f"{datetime.now():%Y%m%d-%H%M%S}-{slug}-{get_period(exp.period).name}-{news}{costs}{mode}"
@@ -799,8 +800,9 @@ def draw_chart(r: ExperimentResult, path: Path) -> None:
     plt.close(fig)
 
 
-def list_runs(limit: int = 20) -> list[dict[str, Any]]:
-    """Saved experiments, newest first: id, strategy, period, return, Sharpe and the leak-check verdict."""
+def list_runs(limit: int | None = 20) -> list[dict[str, Any]]:
+    """Saved experiments, newest first: id, strategy, period, settings, return, Sharpe, drawdown and the leak-check
+    verdict (``limit=None``: all of them)."""
     if not RUNS_DIR.is_dir():
         return []
     out = []
@@ -811,23 +813,46 @@ def list_runs(limit: int = 20) -> list[dict[str, Any]]:
         except (OSError, json.JSONDecodeError):
             continue
         e = man.get("experiment", {})
+        seen = ((man.get("dataset") or {}).get("news") or {}).get("available")
         out.append({"run_id": man.get("run_id"), "folder": str(d), "strategy": man.get("strategy", {}).get("name"),
-                    "period": f"{e.get('start')} to {e.get('end')}", "news": e.get("news"),
+                    "period": f"{e.get('start')} to {e.get('end')}",
+                    "news": "off" if not e.get("news") else "on, no file" if (
+                        seen is False and not e.get("extra_news")) or "-news-missing" in str(man.get("run_id"))
+                    else "on",
+                    "period_name": e.get("period"), "start": e.get("start"), "end": e.get("end"),
+                    "universe": e.get("universe") or ",".join(e.get("symbols") or []),
+                    "execution": e.get("execution"), "mode": e.get("mode"), "costs": e.get("costs"),
+                    "params": json.dumps(e.get("params") or {}, sort_keys=True), "label": e.get("label"),
                     "total_return": _r(met.get("strategy", {}).get("total_return")),
                     "sharpe": _r(met.get("strategy", {}).get("sharpe")),
+                    "max_drawdown": _r(met.get("strategy", {}).get("max_drawdown")),
+                    "round_trips": met.get("strategy", {}).get("round_trips"),
                     "spy_total_return": _r(met.get("spy", {}).get("total_return")),
+                    "spy_sharpe": _r(met.get("spy", {}).get("sharpe")),
                     "leak_check": (man.get("leak_check") or {}).get("verdict")})
     return out
 
 
 def run_folder(run_id: str) -> Path:
+    """A saved run's folder from its id, its folder, its number in ``research runs`` (1 = newest) or a part of its id
+    that only one run has."""
     p = Path(run_id).expanduser()
     if p.is_dir():
         return p
     p = RUNS_DIR / run_id
-    if not p.is_dir():
-        raise FileNotFoundError(f"no saved experiment {run_id} in {RUNS_DIR}")
-    return p
+    if p.is_dir():
+        return p
+    saved = sorted((d for d in RUNS_DIR.iterdir() if (d / "manifest.json").is_file()), reverse=True) \
+        if RUNS_DIR.is_dir() else []
+    if run_id.isdigit() and 0 < int(run_id) <= len(saved):
+        return saved[int(run_id) - 1]
+    hits = [d for d in saved if run_id.lower() in d.name.lower()]
+    if len(hits) == 1:
+        return hits[0]
+    if len(hits) > 1:
+        raise FileNotFoundError(f"{len(hits)} saved experiments match {run_id}; use more of the id or its number in "
+                                "`riskaware research runs`")
+    raise FileNotFoundError(f"no saved experiment {run_id} in {RUNS_DIR}")
 
 
 def load_report(run_id: str) -> dict[str, Any]:

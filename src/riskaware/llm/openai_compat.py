@@ -69,6 +69,10 @@ class OpenAICompatProvider:
 
     def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any] | None:
         self.last_raw, self.last_error, self.last_usage = None, None, {}
+        if not self.key and "api.openai.com" in self.base:  # refused anyway: say why instead of asking ten times
+            self.last_error = f"{self.cfg.api_key_env} is not set"
+            log.warning("LLM request skipped: %s", self.last_error)
+            return None
         headers = {"Content-Type": "application/json"}
         if self.key:
             headers["Authorization"] = f"Bearer {self.key}"

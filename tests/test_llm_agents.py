@@ -91,6 +91,7 @@ class Resp:
 
 
 def test_provider_drops_rejected_parameters_and_retries_a_timeout(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     p = OpenAICompatProvider(llm_config("openai:gpt-5.6-luna"))
     sent = []
     replies = [requests.Timeout(), Resp(400, text="Unsupported parameter: 'temperature'"),
