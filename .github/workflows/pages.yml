@@ -3,7 +3,11 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", ".github/workflows/pages.yml", "scripts/build_market_snapshot.py"]
+  schedule:
+    # After every US close (16:00 in New York is 21:00 UTC in winter, 20:00 in summer), so the home page
+    # shows that day's market regime.
+    - cron: "40 21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -19,9 +23,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Put today's market on the home page
+        # Best effort. When Yahoo Finance does not answer, the last good day is rendered again from the live
+        # site's market.json (the page shows its date); if that fails too, the pages keep the block in the repo.
+        continue-on-error: true
+        run: |
+          pip install --quiet .
+          python scripts/build_market_snapshot.py || python scripts/build_market_snapshot.py --from-json "https://jackson-cmd.github.io/risk-aware-trading-agents/market.json"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -55,6 +69,8 @@ jobs:
           sparse-checkout: site/sitemap.xml
           sparse-checkout-cone-mode: false
       - name: Tell Bing and the other IndexNow search engines which pages changed
+        # Not on the daily market refresh: only the market block changes then.
+        if: github.event_name != 'schedule'
         # IndexNow needs no account: the engines check that the key file below is on the site. Best effort, so a
         # refused ping never fails the deploy.
         continue-on-error: true
