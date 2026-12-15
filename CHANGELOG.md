@@ -2,6 +2,11 @@
 
 [中文](docs/zh/CHANGELOG.md)
 
+## 0.11.1 (2026-12-15)
+
+- **A sector ETF no longer drops out of the market regime by accident.** On a fresh machine yfinance's parallel downloads can collide on their own cache ("database is locked") and lose a symbol; the regime then counted breadth over 10 sectors, which also moved the fear and greed gauge and could change the regime. Symbols a download drops are now asked for once more, one at a time.
+- The website's home page opens with today's market: the regime and what the agent does in it, the readings behind it, the next macro events, and what a risk-aware account holds after a backtest that ends at the last close. It is rebuilt after every US close; `market.json` on the site has the same numbers.
+
 ## 0.11.0 (2026-12-14)
 
 - **A failing LLM review is no longer silent.** When an agent's model does not answer (no key in the daily job, a model that is not installed or was renamed, a rate limit), the agent still trades its plain strategy, as before, but now says so: the daily log line and notification read `LLM answered 0/10 (no API key: ...)`, `riskaware agents list` marks the agent `LLM down` and prints since when, why and what to do, and the dashboard's Agents page shows a warning. `Arena.llm_health()` and the leaderboard rows (`llm_health`, also over MCP) carry the same. A request to OpenAI without a key now stops before it is sent and says which variable is missing.

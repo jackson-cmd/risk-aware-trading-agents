@@ -108,7 +108,12 @@ def collect(today: date | None = None, prices=None) -> dict:
 
     last = macro.iloc[-1]
     spy_vs_200 = _num(last["spy"] / last["spy_ema200"] - 1) if _num(last.get("spy_ema200")) else None
+    from riskaware.universe import SECTOR_ETFS
+
+    # breadth is the share of the sector ETFs that loaded with enough history: say how many that was
+    sectors = sum(1 for etf in SECTOR_ETFS if etf in md.frames and md.frames[etf]["close"].notna().sum() > 220)
     readings = {
+        "sectors": sectors,
         "vix": _num(m.vix), "vix_ratio": _num(m.vix_ratio), "fear_greed": _num(m.fear_greed),
         "cnn_fear_greed": _num(m.cnn_fear_greed), "breadth": _num(m.breadth), "spy_trend": m.spy_trend,
         "spy_vs_ema200": spy_vs_200, "credit_z": _num(m.credit_z), "risk_score": _num(m.risk_score),
@@ -195,9 +200,10 @@ def _readings(r: dict, lang: str) -> list[tuple[str, str, str]]:
         rows.append(("CNN 恐慌与贪婪指数" if zh else "CNN Fear & Greed", f"{cnn:.0f}", ""))
     br = r.get("breadth")
     if br is not None:
-        n = round(br * 11)
+        total = r.get("sectors") or 11
+        n = round(br * total)
         rows.append(("站上 200 日均线的板块" if zh else "Sectors above their 200-day average",
-                     f"{n} / 11", ("多数" if zh else "most") if n >= 6 else ("少数" if zh else "few")))
+                     f"{n} / {total}", ("多数" if zh else "most") if n > total / 2 else ("少数" if zh else "few")))
     trend = r.get("spy_trend")
     if trend:
         words = {"up": ("up", "向上"), "down": ("down", "向下"), "mixed": ("mixed", "方向不明")}.get(trend, (trend, trend))
