@@ -24,60 +24,82 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Risk-Aware Trading Agents","description":"An open-source benchmark for LLM trading agents with news replayed by publication time (three frozen US markets: the 2020 crash, the 2022 bear market and 2026; the results use 65,863 timestamped headlines, which are licensed and not distributed), a public model leaderboard scored before and after each training cutoff, a prompt leaderboard, and risk-aware AI trading agents for US stocks: market regimes from FOMC, CPI and VIX, dip buying with earnings checks, cross-verified news, point-in-time research data for 2020, 2022 and 2026 with a look-ahead check, LLM agents over MCP, and paper and live trading on 10 brokers.","codeRepository":"https://github.com/jackson-cmd/risk-aware-trading-agents","url":"https://jackson-cmd.github.io/risk-aware-trading-agents/","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","keywords":["LLM trading agent benchmark","LLM trading leaderboard","prompt leaderboard","AI trading agents","news backtesting","look-ahead bias","point-in-time data","LLM trading agents","MCP server","backtesting","swing trading","risk management","VIX","paper trading"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"rta-bench-1: a benchmark for LLM trading agents with news replayed by publication time","alternateName":["LLM trading agent benchmark"],"description":"A benchmark for LLM trading agents, with news replayed by the minute it was published. Three frozen US stock markets (the 2020 COVID crash, the 2022 rate-hike bear market and 2026 to 11 November), each with daily prices for 64 large-cap stocks and 25 ETFs from two years before and the VIX term structure; six tasks, each period blind and with the real names; and a public leaderboard of LLMs scored apart before and after their training cutoffs, where every entry replays to the same numbers. The results are based on 65,863 headlines and SEC 8-K filings replayed by publication time; the headline data has license restrictions and is not distributed.","url":"https://jackson-cmd.github.io/risk-aware-trading-agents/","sameAs":["https://github.com/jackson-cmd/risk-aware-trading-agents","https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark","https://huggingface.co/spaces/jacksonwangpro1/llm-trading-agent-leaderboard"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":"en","keywords":["LLM trading agent benchmark","LLM trading leaderboard","benchmark for LLM trading agents with news","news backtesting without look-ahead bias","point-in-time data","look-ahead bias","data contamination","financial LLM evaluation","stock market data"],"creator":{"@type":"Organization","name":"Risk-Aware Trading Agents contributors","url":"https://github.com/jackson-cmd/risk-aware-trading-agents"},"temporalCoverage":["2018-01-02/2022-12-30","2024-01-02/2026-11-11"],"distribution":[{"@type":"DataDownload","name":"Prices, 2026 period","encodingFormat":"text/csv","contentUrl":"https://github.com/jackson-cmd/risk-aware-trading-agents/raw/main/src/riskaware/research/data/market_2026.csv.gz"},{"@type":"DataDownload","name":"Prices, 2022 period","encodingFormat":"text/csv","contentUrl":"https://github.com/jackson-cmd/risk-aware-trading-agents/raw/main/src/riskaware/research/data/market_2022.csv.gz"},{"@type":"DataDownload","name":"Prices, 2020 period","encodingFormat":"text/csv","contentUrl":"https://github.com/jackson-cmd/risk-aware-trading-agents/raw/main/src/riskaware/research/data/market_2020.csv.gz"},{"@type":"DataDownload","name":"Prices, 2026 period (Parquet on Hugging Face)","encodingFormat":"application/vnd.apache.parquet","contentUrl":"https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark/resolve/main/data/prices.parquet"},{"@type":"DataDownload","name":"Prices, 2022 period (Parquet on Hugging Face)","encodingFormat":"application/vnd.apache.parquet","contentUrl":"https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark/resolve/main/data/prices_2022.parquet"},{"@type":"DataDownload","name":"Prices, 2020 period (Parquet on Hugging Face)","encodingFormat":"application/vnd.apache.parquet","contentUrl":"https://huggingface.co/datasets/jacksonwangpro1/rta-bench-llm-trading-benchmark/resolve/main/data/prices_2020.parquet"},{"@type":"DataDownload","name":"Leaderboard results","encodingFormat":"application/json","contentUrl":"https://jackson-cmd.github.io/risk-aware-trading-agents/assets/data/leaderboard.json"}]}</script>
 <style>
-:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--card:#f6f8fa;--line:#d1d9e0;--accent:#1f6feb;--green:#1a7f37;--amber:#9a6700;--red:#cf222e;--code:#0d1117;--code-fg:#e6edf3}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#151b23;--line:#3d444d;--accent:#4493f8;--green:#3fb950;--amber:#d29922;--red:#f85149;--code:#010409}}
-:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#151b23;--line:#3d444d;--accent:#4493f8;--green:#3fb950;--amber:#d29922;--red:#f85149;--code:#010409}
+/* Home page. System fonts, white (or the system's dark) background, tables for numbers, color only where it means something. */
+:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--soft:#f6f8fa;--line:#d1d9e0;--accent:#0969da;--green:#1a7f37;--grey:#818b98;--amber:#bf8700;--red:#cf222e;--code:#f6f8fa;--code-fg:#1f2328}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--soft:#151b23;--line:#3d444d;--accent:#4493f8;--green:#3fb950;--grey:#9198a1;--amber:#d29922;--red:#f85149;--code:#151b23;--code-fg:#e6edf3}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--soft:#151b23;--line:#3d444d;--accent:#4493f8;--green:#3fb950;--grey:#9198a1;--amber:#d29922;--red:#f85149;--code:#151b23;--code-fg:#e6edf3}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 html[data-lang="en"] [lang="zh"],html[data-lang="zh"] [lang="en"]{display:none!important}
-header{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
-.brand{font-weight:700;color:var(--fg)}
-nav{display:flex;gap:16px;align-items:center;font-size:14px}
-nav a{color:var(--muted)}
-.toggle{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:14px}
-.hero{padding-top:64px;padding-bottom:40px}
-.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
-.hero p.lead{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:760px;margin:0 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);color:var(--fg);background:var(--card);font-weight:600}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:hover{text-decoration:none;filter:brightness(1.05)}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.pill{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-section{padding:44px 0;border-top:1px solid var(--line)}
-h2{font-size:26px;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 24px;max-width:760px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:16px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-a.card{color:var(--fg)}a.card:hover{text-decoration:none;border-color:var(--accent)}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 6px}
-.flow .node{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
-.flow .node b{display:block;font-size:13px}
-.flow .arrow{color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;background:var(--bg);padding:4px 8px;z-index:9}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:16px;flex-wrap:wrap}
+.brand{font-weight:600;color:var(--fg)}
+nav{display:flex;gap:18px;align-items:center;font-size:14px;flex-wrap:wrap}
+nav a{color:var(--fg)}
+.toggle{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer;font:inherit;font-size:14px}
+.intro{padding:28px 20px 8px}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.25;margin:0 0 10px;font-weight:600}
+.intro p{max-width:72ch;margin:0 0 10px;color:var(--fg)}
+.intro .links{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:15px}
+.intro code.install{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:14px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+h2{font-size:22px;line-height:1.3;margin:0 0 10px;font-weight:600}
+h3{font-size:17px;margin:26px 0 8px;font-weight:600}
+p{max-width:76ch}
+.sub{color:var(--muted);margin:0 0 16px;max-width:76ch}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
-.tag{display:inline-block;font-weight:700;font-size:13px;padding:1px 8px;border-radius:6px}
-.on{color:var(--green);border:1px solid var(--green)}.neu{color:var(--muted);border:1px solid var(--muted)}.unc{color:var(--amber);border:1px solid var(--amber)}.off{color:var(--red);border:1px solid var(--red)}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.num,th.num,table.num td,table.num th{font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right;white-space:nowrap}
+.muted{color:var(--muted)}.small{font-size:12px}
+.badge{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
 .table-wrap{overflow-x:auto}
-pre{background:var(--code);color:var(--code-fg);border-radius:10px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.num{font-variant-numeric:tabular-nums}
-.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.shots figure{margin:0}.shots img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}.shots figcaption{color:var(--muted);font-size:14px;margin-top:6px}@media (max-width:640px){.shots{grid-template-columns:1fr}}
-img.chart{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff}
+pre{background:var(--code);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93em}
+p code,li code,td code{background:var(--code);border-radius:4px;padding:0 4px}
+img.chart{width:100%;border:1px solid var(--line);border-radius:4px;background:#fff;display:block;margin:6px 0}
 .note{font-size:14px;color:var(--muted)}
-.brokers{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.broker{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card)}
-.broker b{display:block}.broker span{font-size:13px;color:var(--muted)}
-details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--card)}
-summary{cursor:pointer;font-weight:600}
-footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-@media (max-width:640px){nav .hide-sm{display:none}.hero{padding-top:40px;padding-bottom:28px}}
+/* today's market */
+#market .asof{color:var(--muted);font-size:14px;margin:0 0 2px}
+#market h2{font-size:26px;margin:0 0 6px}
+#market .stance{font-size:17px;margin:0 0 6px}
+.sw{display:inline-block;width:.75em;height:.75em;border-radius:2px;margin-right:.4em;vertical-align:-.04em}
+.sw.r0{background:var(--green)}.sw.r1{background:var(--grey)}.sw.r2{background:var(--amber)}.sw.r3{background:var(--red)}
+.mkt-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;margin:16px 0 4px}
+.readings td:first-child{min-width:12em}.nowrap{white-space:nowrap}
+table.holdings{max-width:520px}table.holdings th{font-size:15px;font-weight:400;color:var(--fg);width:45%}table.holdings td{font-variant-numeric:tabular-nums}
+.strip-fig{margin:18px 0 6px}
+svg.strip{display:block;width:100%;height:120px;border-bottom:1px solid var(--line)}
+svg.strip rect{opacity:.22}svg.strip .r0{fill:var(--green)}svg.strip .r1{fill:var(--grey)}svg.strip .r2{fill:var(--amber)}svg.strip .r3{fill:var(--red)}
+svg.strip polyline{stroke:var(--fg);stroke-width:1.5}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--muted)}.ticks span{position:absolute;top:2px;white-space:nowrap}
+.strip-fig figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.legend{display:inline-flex;gap:14px;flex-wrap:wrap;margin-left:6px}
+details.rules{margin:14px 0 0}
+details.rules summary{cursor:pointer;color:var(--accent)}
+details.rules table{margin-top:8px}
+/* lists that used to be cards */
+dl.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px;margin:0}
+dl.features div{padding:12px 0;border-top:1px solid var(--line)}
+dl.features dt{font-weight:600}
+dl.features dd{margin:2px 0 0;color:var(--muted);font-size:15px}
+ul.plain{list-style:none;padding:0;margin:0;max-width:80ch}
+ul.plain li{padding:8px 0;border-top:1px solid var(--line)}
+ul.plain li span{color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.shots figure{margin:0}.shots img{width:100%;display:block;border:1px solid var(--line);border-radius:4px}.shots figcaption{color:var(--muted);font-size:14px;margin-top:4px}
+details.faq{border-top:1px solid var(--line);padding:10px 0}
+details.faq summary{cursor:pointer;font-weight:600}
+details.faq p{margin:6px 0 0;color:var(--muted)}
+footer{padding:24px 0 44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:6px 18px;flex-wrap:wrap}
+@media (max-width:900px){.mkt-cols{grid-template-columns:1fr;gap:8px}}
+@media (max-width:760px){dl.features,.shots{grid-template-columns:1fr}.hide-sm{display:none}#market h2{font-size:22px}}
 </style>
 <link rel="icon" href="icons/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -87,42 +109,70 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px soli
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#"><span lang="en">Risk-Aware Trading Agents</span><span lang="zh">风险感知交易智能体</span></a>
-  <nav>
-    <a href="leaderboard.html"><span lang="en">Leaderboard</span><span lang="zh">榜单</span></a>
-    <a class="hide-sm" href="#agents"><span lang="en">Agents</span><span lang="zh">智能体</span></a>
-    <a class="hide-sm" href="#tour"><span lang="en">Screenshots</span><span lang="zh">截图</span></a>
-    <a class="hide-sm" href="#how"><span lang="en">How it works</span><span lang="zh">原理</span></a>
-    <a class="hide-sm" href="#backtest"><span lang="en">Backtest</span><span lang="zh">回测</span></a>
-    <a class="hide-sm" href="#start"><span lang="en">Quick start</span><span lang="zh">快速开始</span></a>
+  <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="zh">跳到正文</span></a>
+  <a class="brand" href="./"><span lang="en">Risk-Aware Trading Agents</span><span lang="zh">风险感知交易智能体</span></a>
+  <nav aria-label="Site">
+    <a href="#market-today"><span lang="en">Market today</span><span lang="zh">今日市场</span></a>
+    <a href="leaderboard.html" lang="en">Leaderboard</a><a href="zh/leaderboard.html" lang="zh">模型榜单</a>
+    <a class="hide-sm" href="#backtest"><span lang="en">Backtests</span><span lang="zh">回测</span></a>
+    <a class="hide-sm" href="#start"><span lang="en">Install</span><span lang="zh">安装</span></a>
     <a class="hide-sm" href="#guides"><span lang="en">Guides</span><span lang="zh">指南</span></a>
     <a href="https://github.com/jackson-cmd/risk-aware-trading-agents">GitHub</a>
-    <button class="toggle" id="langToggle" aria-label="Switch language"><span lang="en">中文</span><span lang="zh">English</span></button>
+    <button class="toggle" id="langToggle" aria-label="Switch language / 切换语言"><span lang="en">中文</span><span lang="zh">English</span></button>
   </nav>
 </div></header>
 
-<main>
-<div class="wrap hero">
-  <h1><span lang="en">A benchmark for LLM trading agents, with news replayed by the minute it was published</span><span lang="zh">按发布时间回放新闻的 LLM 交易智能体基准</span></h1>
-  <p class="lead"><span lang="en">Most news backtests join headlines to prices by calendar date, so a headline published after the close is traded at that close. Here every headline arrives at the minute it was published and orders fill at the next open, through three frozen markets: the 2020 crash, the 2022 bear market and 2026. Llama, GPT, Claude and Gemini trade them blind and with names, three seeds each, scored apart before and after each model's training cutoff. The results are public; the headlines behind them are licensed and not distributed, and the same replay runs on news you bring.</span><span lang="zh">很多新闻回测按日历日期把新闻和价格对齐，收盘后才发布的新闻也被当成收盘时就知道。这里每条新闻都在它发布的那一分钟送到，订单在下一个交易日开盘成交，覆盖三个冻结的市场：2020 年暴跌、2022 年熊市和 2026 年。Llama、GPT、Claude、Gemini 在上面盲测和实名各交易三遍（三个种子），训练截止日前后的成绩分开计。结论公开；背后的新闻标题有许可限制，不随包分发，同样的回放可以跑在你自己带来的新闻上。</span></p>
-  <div class="cta">
-    <a class="btn primary" href="leaderboard.html" lang="en">See the leaderboard</a><a class="btn primary" href="zh/leaderboard.html" lang="zh">看模型榜单</a>
-    <a class="btn" href="#start"><span lang="en">Get started</span><span lang="zh">开始使用</span></a>
-    <a class="btn" href="https://github.com/jackson-cmd/risk-aware-trading-agents">★ GitHub</a>
-  </div>
+<main id="main">
+<div class="wrap intro">
+  <h1><span lang="en">Risk-aware trading agents for US stocks, and a benchmark for LLM traders</span><span lang="zh">先看风险再下单的美股交易智能体，以及 LLM 交易员的基准</span></h1>
+  <p><span lang="en">An open-source, long-only system that checks the macro calendar, volatility and a fear-and-greed gauge before it buys, keeps at least 30% in cash or T-bills, and holds instead of panic-selling. The same package lets any LLM trade the 2020 crash, the 2022 bear market and 2026 with news replayed by the minute it was published.</span><span lang="zh">开源的美股做多系统：买之前先看宏观日历、波动率和恐慌与贪婪指数，现金加短期国债始终不低于 30%，行情不好时持有、不恐慌卖出。同一个包也能让任何 LLM 在 2020 年暴跌、2022 年熊市和 2026 年里交易，新闻按发布的那一分钟回放。</span></p>
+  <p class="links"><code class="install">pip install risk-aware-trading-agents</code>
+    <a href="#start"><span lang="en">Quick start</span><span lang="zh">快速开始</span></a>
+    <a href="leaderboard.html" lang="en">LLM leaderboard</a><a href="zh/leaderboard.html" lang="zh">LLM 榜单</a>
+    <a href="https://github.com/jackson-cmd/risk-aware-trading-agents/blob/main/README_zh.md" lang="zh">中文文档</a></p>
 </div>
 
-<section id="unique"><div class="wrap">
-  <h2><span lang="en">Three things you will not find elsewhere</span><span lang="zh">别处没有的三件事</span></h2>
-  <div class="grid">
-    <a class="card" href="news-backtesting.html" lang="en"><h3>News replayed by publication time</h3><p>The results replay 65,863 headlines and SEC filings for 2020, 2022 and 2026 by their publication times (licensed, so not distributed: bring your own news). Joined by calendar date, our example signal makes +32 bp a trade; joined by publication time, it loses 6.7 bp.</p></a>
-    <a class="card" href="zh/news-backtesting.html" lang="zh"><h3>按发布时间回放新闻</h3><p>结论用的是 2020、2022、2026 三年共 65,863 条新闻标题和 SEC 公告，按发布时间回放（有许可限制，不随包分发；可以用你自己的新闻）。同一个信号，按日历日期对齐新闻每笔赚 32 bp，按发布时间对齐每笔亏 6.7 bp。</p></a>
-    <a class="card" href="leaderboard.html" lang="en"><h3>A leaderboard of LLM traders</h3><p>Llama 3.2, GPT-5.6 Luna, Claude and Gemini trade the same 56 stocks through 2026, the 2022 bear market and the 2020 crash, blind and with names, three seeds each. Scores after each model's training cutoff are ranked, earlier ones listed apart, and every entry replays to the same numbers.</p></a>
-    <a class="card" href="zh/leaderboard.html" lang="zh"><h3>LLM 交易员榜单</h3><p>Llama 3.2、GPT-5.6 Luna、Claude、Gemini 在 2026 年、2022 年熊市和 2020 年暴跌里交易同样的 56 只股票，盲测和实名各三个种子。训练截止日之后的成绩参与排名，之前的单独列出，每条成绩都能重放核对。</p></a>
-    <a class="card" href="leaderboard.html#prompts" lang="en"><h3>A prompt leaderboard</h3><p>Which system prompt makes an LLM trade better: personas, risk rules, reasoning first, a focus on news or trend, examples, output formats. Each change is tested on the same periods and seeds, against the noise between seeds.</p></a>
-    <a class="card" href="zh/leaderboard.html#prompts" lang="zh"><h3>Prompt 榜</h3><p>什么样的系统提示词能让 LLM 交易得更好：角色、风控规则、先写理由、侧重新闻或趋势、示例、输出格式。每处改动都在同样的时段和种子上测，和换种子本来就有的波动比。</p></a>
-  </div>
-  <h3 style="margin-top:28px"><span lang="en">2026 after each model's training cutoff, blind</span><span lang="zh">2026 年训练截止日之后，盲测</span></h3>
+<section id="market"><div class="wrap">
+<!-- market:today -->
+<div lang="en">
+<p class="asof">US stocks at the close of Monday, December 14, 2026. Updated after every close.</p>
+<h2 id="market-today">The market today: risk-off</h2>
+<p class="stance"><span class="sw r3"></span><b>Hold what you own, and buy only quality dips.</b> Risk-off since Dec 10 (3 trading days), uncertain for the 5 before that.</p>
+<p>In this regime the risk-aware agent sells nothing except emergency exits, buys only quality dips and broad ETFs at 35% of its normal size, and keeps at least 30% in cash and T-bills.</p>
+<div class="mkt-cols"><div><table class="readings"><thead><tr><th>Reading</th><th class="num">Value</th><th></th></tr></thead><tbody><tr><td>VIX (fear index)</td><td class="num">24.6</td><td class="muted">elevated</td></tr><tr><td>VIX / VIX3M</td><td class="num">0.98</td><td class="muted">flat</td></tr><tr><td>Fear and greed, from prices (0–100)</td><td class="num">11</td><td class="muted">extreme fear</td></tr><tr><td>CNN Fear &amp; Greed</td><td class="num">24</td><td class="muted"></td></tr><tr><td>Sectors above their 200-day average</td><td class="num">4 / 11</td><td class="muted">few</td></tr><tr><td>S&amp;P 500 trend</td><td class="num">mixed</td><td class="muted">-4.4% from its 200-day average</td></tr><tr><td>Credit: high yield vs Treasuries (z)</td><td class="num">-3.0</td><td class="muted">stress</td></tr><tr><td>Risk score (0 calm, 100 stress)</td><td class="num">60</td><td class="muted"></td></tr></tbody></table></div><div><table class="events"><thead><tr><th>Date</th><th>Next macro events</th><th></th></tr></thead><tbody><tr><td class="nowrap">Dec 15</td><td>PPI producer prices</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">Dec 18</td><td>Quarterly options expiry</td><td class="muted nowrap">at the close</td></tr><tr><td class="nowrap">Dec 31</td><td>Jobs report (date estimated)</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">Jan 13</td><td>CPI inflation (date estimated)</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">Jan 14</td><td>PPI producer prices (date estimated)</td><td class="muted nowrap">08:30 ET</td></tr></tbody></table></div></div>
+<h3>What a risk-aware account holds now</h3>
+<p>The built-in strategy with the balanced profile, backtested on 56 large caps from December 15, 2025 to the last close and re-run every day. A backtest, not a live account. Since the market turned risk-off it has sold 0 positions and made 1 buy.</p>
+<table class="holdings"><tbody><tr><th scope="row">Cash and T-bills</th><td>31%</td></tr><tr><th scope="row">Stocks</th><td>65% in 15 names</td></tr><tr><th scope="row">Treasuries (IEF)</th><td>4%</td></tr><tr><th scope="row">Last 3 months</th><td>+1.2% (SPY -7.7%)</td></tr><tr><th scope="row">Last 12 months</th><td>+13.2% (SPY +3.6%)</td></tr></tbody></table>
+<figure class="strip-fig"><svg class="strip" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Regime and SPY over the past year: 674 on Dec 12, 697 on Dec 14"><rect class="r1" x="0.0" y="0" width="147.3" height="120"/><rect class="r2" x="146.8" y="0" width="12.4" height="120"/><rect class="r0" x="158.7" y="0" width="4.5" height="120"/><rect class="r2" x="162.7" y="0" width="115.6" height="120"/><rect class="r3" x="277.8" y="0" width="16.4" height="120"/><rect class="r2" x="293.7" y="0" width="24.3" height="120"/><rect class="r1" x="317.5" y="0" width="12.4" height="120"/><rect class="r0" x="329.4" y="0" width="32.2" height="120"/><rect class="r2" x="361.1" y="0" width="12.4" height="120"/><rect class="r0" x="373.0" y="0" width="20.3" height="120"/><rect class="r2" x="392.9" y="0" width="4.5" height="120"/><rect class="r0" x="396.8" y="0" width="4.5" height="120"/><rect class="r2" x="400.8" y="0" width="4.5" height="120"/><rect class="r0" x="404.8" y="0" width="64.0" height="120"/><rect class="r2" x="468.3" y="0" width="24.3" height="120"/><rect class="r0" x="492.1" y="0" width="4.5" height="120"/><rect class="r2" x="496.0" y="0" width="12.4" height="120"/><rect class="r0" x="507.9" y="0" width="16.4" height="120"/><rect class="r2" x="523.8" y="0" width="12.4" height="120"/><rect class="r0" x="535.7" y="0" width="4.5" height="120"/><rect class="r2" x="539.7" y="0" width="4.5" height="120"/><rect class="r0" x="543.7" y="0" width="24.3" height="120"/><rect class="r2" x="567.5" y="0" width="4.5" height="120"/><rect class="r0" x="571.4" y="0" width="36.2" height="120"/><rect class="r2" x="607.1" y="0" width="12.4" height="120"/><rect class="r0" x="619.0" y="0" width="20.3" height="120"/><rect class="r2" x="638.9" y="0" width="4.5" height="120"/><rect class="r0" x="642.9" y="0" width="8.4" height="120"/><rect class="r2" x="650.8" y="0" width="4.5" height="120"/><rect class="r0" x="654.8" y="0" width="64.0" height="120"/><rect class="r2" x="718.3" y="0" width="4.5" height="120"/><rect class="r0" x="722.2" y="0" width="12.4" height="120"/><rect class="r2" x="734.1" y="0" width="4.5" height="120"/><rect class="r0" x="738.1" y="0" width="4.5" height="120"/><rect class="r2" x="742.1" y="0" width="12.4" height="120"/><rect class="r0" x="754.0" y="0" width="4.5" height="120"/><rect class="r1" x="757.9" y="0" width="8.4" height="120"/><rect class="r0" x="765.9" y="0" width="8.4" height="120"/><rect class="r1" x="773.8" y="0" width="20.3" height="120"/><rect class="r2" x="793.7" y="0" width="4.5" height="120"/><rect class="r1" x="797.6" y="0" width="28.3" height="120"/><rect class="r2" x="825.4" y="0" width="4.5" height="120"/><rect class="r1" x="829.4" y="0" width="8.4" height="120"/><rect class="r2" x="837.3" y="0" width="91.8" height="120"/><rect class="r3" x="928.6" y="0" width="28.3" height="120"/><rect class="r2" x="956.3" y="0" width="8.4" height="120"/><rect class="r1" x="964.3" y="0" width="4.5" height="120"/><rect class="r2" x="968.3" y="0" width="20.3" height="120"/><rect class="r3" x="988.1" y="0" width="12.4" height="120"/><polyline points="2.0,79.6 6.0,80.3 9.9,81.5 13.9,86.4 17.9,83.1 21.8,79.0 25.8,76.2 29.8,74.2 33.7,72.6 37.7,72.6 41.7,74.2 45.6,74.8 49.6,78.2 53.6,77.3 57.5,74.3 61.5,71.6 65.5,73.1 69.4,73.1 73.4,70.1 77.4,69.4 81.3,70.3 85.3,72.6 89.3,71.3 93.3,71.7 97.2,81.0 101.2,75.9 105.2,73.5 109.1,73.3 113.1,71.0 117.1,69.2 121.0,69.3 125.0,70.2 129.0,71.5 132.9,69.3 136.9,73.1 140.9,75.3 144.8,81.0 148.8,72.4 152.8,70.2 156.7,71.4 160.7,71.5 164.7,78.6 168.7,78.3 172.6,77.5 176.6,75.3 180.6,76.5 184.5,73.2 188.5,77.9 192.5,74.6 196.4,70.7 200.4,73.3 204.4,75.5 208.3,75.2 212.3,79.2 216.3,76.0 220.2,78.6 224.2,84.5 228.2,80.6 232.1,81.3 236.1,81.9 240.1,88.6 244.0,91.1 248.0,86.7 252.0,85.5 256.0,91.7 259.9,92.8 263.9,99.0 267.9,94.5 271.8,96.0 275.8,93.5 279.8,101.3 283.7,108.6 287.7,110.0 291.7,97.8 295.6,94.6 299.6,94.2 303.6,92.2 307.5,92.0 311.5,80.8 315.5,78.3 319.4,78.6 323.4,74.2 327.4,68.6 331.3,65.0 335.3,63.9 339.3,58.3 343.3,59.2 347.2,62.3 351.2,57.5 355.2,59.4 359.1,55.7 363.1,54.9 367.1,57.2 371.0,57.3 375.0,52.6 379.0,51.3 382.9,53.0 386.9,49.2 390.9,42.6 394.8,44.1 398.8,40.1 402.8,39.0 406.7,39.7 410.7,37.0 414.7,33.1 418.7,39.0 422.6,39.4 426.6,42.6 430.6,37.7 434.5,36.7 438.5,34.8 442.5,31.5 446.4,31.6 450.4,28.8 454.4,27.6 458.3,26.2 462.3,25.5 466.3,29.1 470.2,27.2 474.2,40.1 478.2,39.0 482.1,40.4 486.1,48.1 490.1,40.0 494.0,37.3 498.0,28.7 502.0,31.6 506.0,37.8 509.9,32.8 513.9,34.3 517.9,41.5 521.8,41.7 525.8,41.0 529.8,44.5 533.7,36.6 537.7,32.7 541.7,33.4 545.6,34.1 549.6,29.7 553.6,32.1 557.5,33.6 561.5,29.5 565.5,27.3 569.4,31.1 573.4,29.4 577.4,27.4 581.3,30.1 585.3,35.0 589.3,35.8 593.3,31.7 597.2,32.3 601.2,38.4 605.2,37.9 609.1,37.8 613.1,36.7 617.1,44.2 621.0,36.1 625.0,32.6 629.0,25.5 632.9,16.4 636.9,17.5 640.9,18.3 644.8,15.2 648.8,15.3 652.8,16.9 656.7,15.7 660.7,12.1 664.7,13.1 668.7,15.5 672.6,19.0 676.6,17.9 680.6,22.2 684.5,20.2 688.5,21.6 692.5,20.0 696.4,19.9 700.4,16.6 704.4,17.8 708.3,19.3 712.3,22.8 716.3,20.5 720.2,15.2 724.2,17.2 728.2,20.0 732.1,22.4 736.1,25.4 740.1,21.1 744.0,23.4 748.0,25.7 752.0,27.9 756.0,22.2 759.9,21.6 763.9,13.7 767.9,13.8 771.8,17.5 775.8,17.9 779.8,15.1 783.7,19.0 787.7,19.9 791.7,21.0 795.6,20.0 799.6,16.3 803.6,12.8 807.5,10.0 811.5,11.2 815.5,13.4 819.4,10.3 823.4,10.7 827.4,10.7 831.3,16.3 835.3,14.9 839.3,20.5 843.3,18.4 847.2,16.7 851.2,14.0 855.2,20.1 859.1,22.7 863.1,19.1 867.1,16.3 871.0,14.5 875.0,16.5 879.0,25.5 882.9,28.0 886.9,26.5 890.9,18.2 894.8,40.7 898.8,39.1 902.8,27.6 906.7,29.4 910.7,22.8 914.7,24.6 918.7,26.4 922.6,36.0 926.6,41.0 930.6,42.5 934.5,52.1 938.5,69.4 942.5,47.8 946.4,50.1 950.4,51.5 954.4,43.8 958.3,40.7 962.3,36.6 966.3,36.8 970.2,36.6 974.2,43.9 978.2,48.6 982.1,46.4 986.1,46.2 990.1,60.3 994.0,59.1 998.0,64.3" fill="none" vector-effect="non-scaling-stroke"/></svg><div class="ticks" aria-hidden="true"><span style="left:5.2%">Jan 2026</span><span style="left:29.4%">Apr</span><span style="left:54.0%">Jul</span><span style="left:79.4%">Oct</span></div><figcaption>The past year: the background is each day's regime, the line is SPY. <span class="legend"><span><span class="sw r0"></span>Risk-on</span><span><span class="sw r1"></span>Neutral</span><span><span class="sw r2"></span>Uncertain</span><span><span class="sw r3"></span>Risk-off</span></span></figcaption></figure>
+<p class="note">The same readings on your computer: <code>riskaware regime</code>. How the regime is decided: <a href="https://github.com/jackson-cmd/risk-aware-trading-agents/blob/main/docs/DESIGN.md#3-market-regime">the design notes</a>. Not investment advice.</p>
+</div>
+<div lang="zh">
+<p class="asof">美股 2026 年 12 月 14 日（周一）收盘，每个交易日收盘后更新</p>
+<h2 id="market-today">今天的市场：避险</h2>
+<p class="stance"><span class="sw r3"></span><b>持有不卖，只抄优质股。</b>从 12 月 10 日起处于避险状态（3 个交易日），之前 5 个交易日是不确定。</p>
+<p>这种状态下，风险感知智能体除紧急止损外一律不卖，只抄财报过关的优质股和宽基 ETF，仓位是平时的 35%，现金加短期国债不低于 30%。</p>
+<div class="mkt-cols"><div><table class="readings"><thead><tr><th>今天的读数</th><th class="num">数值</th><th></th></tr></thead><tbody><tr><td>VIX（恐慌指数）</td><td class="num">24.6</td><td class="muted">偏高</td></tr><tr><td>VIX / VIX3M</td><td class="num">0.98</td><td class="muted">走平</td></tr><tr><td>恐慌与贪婪（按价格计算，0–100）</td><td class="num">11</td><td class="muted">极度恐慌</td></tr><tr><td>CNN 恐慌与贪婪指数</td><td class="num">24</td><td class="muted"></td></tr><tr><td>站上 200 日均线的板块</td><td class="num">4 / 11</td><td class="muted">少数</td></tr><tr><td>标普 500 趋势</td><td class="num">方向不明</td><td class="muted">距 200 日均线 -4.4%</td></tr><tr><td>信用（高收益债对国债，z 值）</td><td class="num">-3.0</td><td class="muted">紧张</td></tr><tr><td>综合风险分（0 平静，100 紧张）</td><td class="num">60</td><td class="muted"></td></tr></tbody></table></div><div><table class="events"><thead><tr><th>日期</th><th>接下来的宏观事件</th><th></th></tr></thead><tbody><tr><td class="nowrap">12 月 15 日</td><td>PPI 生产者物价</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">12 月 18 日</td><td>季度期权到期日</td><td class="muted nowrap">收盘</td></tr><tr><td class="nowrap">12 月 31 日</td><td>非农就业报告（预估日期）</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">1 月 13 日</td><td>CPI 通胀数据（预估日期）</td><td class="muted nowrap">08:30 ET</td></tr><tr><td class="nowrap">1 月 14 日</td><td>PPI 生产者物价（预估日期）</td><td class="muted nowrap">08:30 ET</td></tr></tbody></table></div></div>
+<h3>风险感知账户现在怎么持仓</h3>
+<p>内置策略、平衡档，在 56 只大盘股上从 2025 年 12 月 15 日回测到最近一个收盘日，每天重算一次。这是回测，不是实盘账户。进入避险以来卖出 0 笔，买入 1 笔。</p>
+<table class="holdings"><tbody><tr><th scope="row">现金和短期国债</th><td>31%</td></tr><tr><th scope="row">股票</th><td>65%，15 只</td></tr><tr><th scope="row">中期国债（IEF）</th><td>4%</td></tr><tr><th scope="row">近 3 个月</th><td>+1.2%（SPY -7.7%）</td></tr><tr><th scope="row">近 12 个月</th><td>+13.2%（SPY +3.6%）</td></tr></tbody></table>
+<figure class="strip-fig"><svg class="strip" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="过去一年的市场状态和 SPY：12 月 12 日 收于 674，12 月 14 日 收于 697"><rect class="r1" x="0.0" y="0" width="147.3" height="120"/><rect class="r2" x="146.8" y="0" width="12.4" height="120"/><rect class="r0" x="158.7" y="0" width="4.5" height="120"/><rect class="r2" x="162.7" y="0" width="115.6" height="120"/><rect class="r3" x="277.8" y="0" width="16.4" height="120"/><rect class="r2" x="293.7" y="0" width="24.3" height="120"/><rect class="r1" x="317.5" y="0" width="12.4" height="120"/><rect class="r0" x="329.4" y="0" width="32.2" height="120"/><rect class="r2" x="361.1" y="0" width="12.4" height="120"/><rect class="r0" x="373.0" y="0" width="20.3" height="120"/><rect class="r2" x="392.9" y="0" width="4.5" height="120"/><rect class="r0" x="396.8" y="0" width="4.5" height="120"/><rect class="r2" x="400.8" y="0" width="4.5" height="120"/><rect class="r0" x="404.8" y="0" width="64.0" height="120"/><rect class="r2" x="468.3" y="0" width="24.3" height="120"/><rect class="r0" x="492.1" y="0" width="4.5" height="120"/><rect class="r2" x="496.0" y="0" width="12.4" height="120"/><rect class="r0" x="507.9" y="0" width="16.4" height="120"/><rect class="r2" x="523.8" y="0" width="12.4" height="120"/><rect class="r0" x="535.7" y="0" width="4.5" height="120"/><rect class="r2" x="539.7" y="0" width="4.5" height="120"/><rect class="r0" x="543.7" y="0" width="24.3" height="120"/><rect class="r2" x="567.5" y="0" width="4.5" height="120"/><rect class="r0" x="571.4" y="0" width="36.2" height="120"/><rect class="r2" x="607.1" y="0" width="12.4" height="120"/><rect class="r0" x="619.0" y="0" width="20.3" height="120"/><rect class="r2" x="638.9" y="0" width="4.5" height="120"/><rect class="r0" x="642.9" y="0" width="8.4" height="120"/><rect class="r2" x="650.8" y="0" width="4.5" height="120"/><rect class="r0" x="654.8" y="0" width="64.0" height="120"/><rect class="r2" x="718.3" y="0" width="4.5" height="120"/><rect class="r0" x="722.2" y="0" width="12.4" height="120"/><rect class="r2" x="734.1" y="0" width="4.5" height="120"/><rect class="r0" x="738.1" y="0" width="4.5" height="120"/><rect class="r2" x="742.1" y="0" width="12.4" height="120"/><rect class="r0" x="754.0" y="0" width="4.5" height="120"/><rect class="r1" x="757.9" y="0" width="8.4" height="120"/><rect class="r0" x="765.9" y="0" width="8.4" height="120"/><rect class="r1" x="773.8" y="0" width="20.3" height="120"/><rect class="r2" x="793.7" y="0" width="4.5" height="120"/><rect class="r1" x="797.6" y="0" width="28.3" height="120"/><rect class="r2" x="825.4" y="0" width="4.5" height="120"/><rect class="r1" x="829.4" y="0" width="8.4" height="120"/><rect class="r2" x="837.3" y="0" width="91.8" height="120"/><rect class="r3" x="928.6" y="0" width="28.3" height="120"/><rect class="r2" x="956.3" y="0" width="8.4" height="120"/><rect class="r1" x="964.3" y="0" width="4.5" height="120"/><rect class="r2" x="968.3" y="0" width="20.3" height="120"/><rect class="r3" x="988.1" y="0" width="12.4" height="120"/><polyline points="2.0,79.6 6.0,80.3 9.9,81.5 13.9,86.4 17.9,83.1 21.8,79.0 25.8,76.2 29.8,74.2 33.7,72.6 37.7,72.6 41.7,74.2 45.6,74.8 49.6,78.2 53.6,77.3 57.5,74.3 61.5,71.6 65.5,73.1 69.4,73.1 73.4,70.1 77.4,69.4 81.3,70.3 85.3,72.6 89.3,71.3 93.3,71.7 97.2,81.0 101.2,75.9 105.2,73.5 109.1,73.3 113.1,71.0 117.1,69.2 121.0,69.3 125.0,70.2 129.0,71.5 132.9,69.3 136.9,73.1 140.9,75.3 144.8,81.0 148.8,72.4 152.8,70.2 156.7,71.4 160.7,71.5 164.7,78.6 168.7,78.3 172.6,77.5 176.6,75.3 180.6,76.5 184.5,73.2 188.5,77.9 192.5,74.6 196.4,70.7 200.4,73.3 204.4,75.5 208.3,75.2 212.3,79.2 216.3,76.0 220.2,78.6 224.2,84.5 228.2,80.6 232.1,81.3 236.1,81.9 240.1,88.6 244.0,91.1 248.0,86.7 252.0,85.5 256.0,91.7 259.9,92.8 263.9,99.0 267.9,94.5 271.8,96.0 275.8,93.5 279.8,101.3 283.7,108.6 287.7,110.0 291.7,97.8 295.6,94.6 299.6,94.2 303.6,92.2 307.5,92.0 311.5,80.8 315.5,78.3 319.4,78.6 323.4,74.2 327.4,68.6 331.3,65.0 335.3,63.9 339.3,58.3 343.3,59.2 347.2,62.3 351.2,57.5 355.2,59.4 359.1,55.7 363.1,54.9 367.1,57.2 371.0,57.3 375.0,52.6 379.0,51.3 382.9,53.0 386.9,49.2 390.9,42.6 394.8,44.1 398.8,40.1 402.8,39.0 406.7,39.7 410.7,37.0 414.7,33.1 418.7,39.0 422.6,39.4 426.6,42.6 430.6,37.7 434.5,36.7 438.5,34.8 442.5,31.5 446.4,31.6 450.4,28.8 454.4,27.6 458.3,26.2 462.3,25.5 466.3,29.1 470.2,27.2 474.2,40.1 478.2,39.0 482.1,40.4 486.1,48.1 490.1,40.0 494.0,37.3 498.0,28.7 502.0,31.6 506.0,37.8 509.9,32.8 513.9,34.3 517.9,41.5 521.8,41.7 525.8,41.0 529.8,44.5 533.7,36.6 537.7,32.7 541.7,33.4 545.6,34.1 549.6,29.7 553.6,32.1 557.5,33.6 561.5,29.5 565.5,27.3 569.4,31.1 573.4,29.4 577.4,27.4 581.3,30.1 585.3,35.0 589.3,35.8 593.3,31.7 597.2,32.3 601.2,38.4 605.2,37.9 609.1,37.8 613.1,36.7 617.1,44.2 621.0,36.1 625.0,32.6 629.0,25.5 632.9,16.4 636.9,17.5 640.9,18.3 644.8,15.2 648.8,15.3 652.8,16.9 656.7,15.7 660.7,12.1 664.7,13.1 668.7,15.5 672.6,19.0 676.6,17.9 680.6,22.2 684.5,20.2 688.5,21.6 692.5,20.0 696.4,19.9 700.4,16.6 704.4,17.8 708.3,19.3 712.3,22.8 716.3,20.5 720.2,15.2 724.2,17.2 728.2,20.0 732.1,22.4 736.1,25.4 740.1,21.1 744.0,23.4 748.0,25.7 752.0,27.9 756.0,22.2 759.9,21.6 763.9,13.7 767.9,13.8 771.8,17.5 775.8,17.9 779.8,15.1 783.7,19.0 787.7,19.9 791.7,21.0 795.6,20.0 799.6,16.3 803.6,12.8 807.5,10.0 811.5,11.2 815.5,13.4 819.4,10.3 823.4,10.7 827.4,10.7 831.3,16.3 835.3,14.9 839.3,20.5 843.3,18.4 847.2,16.7 851.2,14.0 855.2,20.1 859.1,22.7 863.1,19.1 867.1,16.3 871.0,14.5 875.0,16.5 879.0,25.5 882.9,28.0 886.9,26.5 890.9,18.2 894.8,40.7 898.8,39.1 902.8,27.6 906.7,29.4 910.7,22.8 914.7,24.6 918.7,26.4 922.6,36.0 926.6,41.0 930.6,42.5 934.5,52.1 938.5,69.4 942.5,47.8 946.4,50.1 950.4,51.5 954.4,43.8 958.3,40.7 962.3,36.6 966.3,36.8 970.2,36.6 974.2,43.9 978.2,48.6 982.1,46.4 986.1,46.2 990.1,60.3 994.0,59.1 998.0,64.3" fill="none" vector-effect="non-scaling-stroke"/></svg><div class="ticks" aria-hidden="true"><span style="left:5.2%">2026 年 1 月</span><span style="left:29.4%">4 月</span><span style="left:54.0%">7 月</span><span style="left:79.4%">10 月</span></div><figcaption>过去一年：底色是每天的市场状态，线是 SPY。 <span class="legend"><span><span class="sw r0"></span>偏多</span><span><span class="sw r1"></span>中性</span><span><span class="sw r2"></span>不确定</span><span><span class="sw r3"></span>避险</span></span></figcaption></figure>
+<p class="note">在自己电脑上看同样的读数：<code>riskaware regime</code>。状态怎么判断见<a href="https://github.com/jackson-cmd/risk-aware-trading-agents/blob/main/docs/DESIGN.md#3-market-regime">设计文档</a>。不构成投资建议。</p>
+</div>
+<!-- /market:today -->
+<details class="rules"><summary><span lang="en">What the agent does in each regime</span><span lang="zh">每种市场状态下智能体怎么做</span></summary>
+<div class="table-wrap"><table class="rules">
+    <thead><tr><th><span lang="en">Regime</span><span lang="zh">状态</span></th><th><span lang="en">Typical trigger</span><span lang="zh">典型触发条件</span></th><th><span lang="en">Buys</span><span lang="zh">买入</span></th><th><span lang="en">Sells</span><span lang="zh">卖出</span></th><th><span lang="en">Size</span><span lang="zh">仓位</span></th></tr></thead><tbody>
+    <tr><td><span class="sw r0"></span><span lang="en">Risk-on</span><span lang="zh">偏多</span></td><td><span lang="en">SPY above a rising EMA50 and EMA200, VIX &lt; 20, most sectors above EMA200</span><span lang="zh">SPY 在上行的 EMA50 和 EMA200 之上，VIX &lt; 20，多数板块站上 EMA200</span></td><td><span lang="en">pullbacks, breakouts, dips</span><span lang="zh">回调、突破、抄底</span></td><td><span lang="en">take profit, trend exits</span><span lang="zh">止盈、趋势破位减仓</span></td><td class="num">100%</td></tr>
+    <tr><td><span class="sw r1"></span><span lang="en">Neutral</span><span lang="zh">中性</span></td><td><span lang="en">none of the others</span><span lang="zh">其余情况</span></td><td><span lang="en">EMA support, mean reversion, quality dips</span><span lang="zh">EMA 支撑、均值回归、优质股抄底</span></td><td><span lang="en">take profit</span><span lang="zh">止盈</span></td><td class="num">75%</td></tr>
+    <tr><td><span class="sw r2"></span><span lang="en">Uncertain</span><span lang="zh">不确定</span></td><td><span lang="en">FOMC / CPI / jobs-report window, VIX 20–30, fear gauge &lt; 35, downtrend</span><span lang="zh">FOMC、CPI、非农前后，VIX 20–30，恐慌指数 &lt; 35，下跌趋势</span></td><td><span lang="en">EMA100 / EMA200 support only</span><span lang="zh">只在 EMA100 / EMA200 支撑买</span></td><td><span lang="en">none (hold)</span><span lang="zh">不卖（持有）</span></td><td class="num">50%</td></tr>
+    <tr><td><span class="sw r3"></span><span lang="en">Risk-off</span><span lang="zh">避险</span></td><td><span lang="en">VIX ≥ 30, VIX backwardation below EMA200, credit stress</span><span lang="zh">VIX ≥ 30，跌破 EMA200 且 VIX 期限倒挂，信用紧张</span></td><td><span lang="en">quality dips, broad ETFs, small tranches</span><span lang="zh">只抄优质股和宽基 ETF，小批量</span></td><td><span lang="en">none (hold)</span><span lang="zh">不卖（持有）</span></td><td class="num">35%</td></tr>
+  </tbody></table></div>
+</details>
+</div></section>
+
+<section id="leaderboard"><div class="wrap">
+  <h2><span lang="en">LLM traders in 2026, after each model's training cutoff</span><span lang="zh">LLM 交易员：2026 年训练截止日之后，盲测</span></h2>
+  <p class="sub"><span lang="en">Each model is scored from its training cutoff, blind (tickers, names and dates replaced), next to SPY and an equal-weight hold of the same 56 stocks over the same days.</span><span lang="zh">每个模型从它的训练截止日开始计分，盲测（替换股票代码、公司名和日期），旁边是同一段日子里 SPY 和这 56 只股票等权持有的表现。</span></p>
   <!-- board:teaser -->
 <div lang="en"><div class="table-wrap"><table class="board"><thead><tr><th>Model</th><th class="num">Scored from</th><th class="num">Return</th><th class="num">SPY</th><th class="num">Equal weight</th><th class="num">Sharpe</th></tr></thead><tbody>
 <tr><td><b>claude-haiku-4.5</b><span class="muted"> · Anthropic</span><br><span class="muted small">run 2026-11-14</span></td><td class="num">2026-01-02</td><td class="num">+7.2%</td><td class="num">+12.1%</td><td class="num">+11.4%</td><td class="num">0.42</td></tr>
@@ -141,39 +191,32 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px soli
 <tr><td><b>claude-haiku-5.5</b><span class="muted"> · Anthropic</span><br><span class="muted small">运行于 2026-11-14</span></td><td class="num">2026-06-30</td><td class="num">-0.6%</td><td class="num">+2.0%</td><td class="num">+5.7%</td><td class="num">-0.99</td></tr>
 </tbody></table></div></div>
 <!-- /board:teaser -->
-  <p class="note"><a href="leaderboard.html" lang="en">The whole leaderboard: 2022 and 2020, named runs, how each model makes money, the prompt board →</a><a href="zh/leaderboard.html" lang="zh">完整榜单：2022 和 2020 年、实名成绩、每个模型靠什么赚钱、Prompt 榜 →</a></p>
-</div></section>
-
-<section id="agents-intro"><div class="wrap">
-  <h2><span lang="en">AI trading agents that check the macro calendar and the fear index before they buy</span><span lang="zh">先看宏观日历和恐慌指数，再决定买不买的 AI 交易智能体</span></h2>
-  <p class="sub"><span lang="en">An open-source, long-only system for US stocks. It buys pullbacks to EMA 50/100/200 and quality dips that pass an earnings check, follows trends when the market is healthy, holds instead of panic-selling when it is not, and always keeps 30% in cash or T-bills. Backtest it, paper trade it, then connect one of 10 brokers.</span><span lang="zh">开源的美股做多系统。回踩 EMA 50/100/200 时买入，财报过关的好公司大跌时抄底；行情好时顺势持有，行情不明朗时只持有、不恐慌卖出；现金加短期国债始终不低于 30%。先回测，再模拟盘，然后接入 10 家券商中的任意一家。</span></p>
-  <div class="cta">
-    <a class="btn primary" href="#start"><span lang="en">Get started</span><span lang="zh">开始使用</span></a>
-    <a class="btn" href="https://github.com/jackson-cmd/risk-aware-trading-agents/blob/main/README_zh.md"><span lang="en">中文文档</span><span lang="zh">中文文档</span></a>
-  </div>
-  <div class="pills">
-    <span class="pill">FOMC · CPI · NFP</span><span class="pill">VIX · VIX3M</span><span class="pill">Fear &amp; Greed</span>
-    <span class="pill">EMA 50/100/200</span><span class="pill">Finviz + RSS</span><span class="pill">Backtesting</span>
-    <span class="pill">Paper trading</span><span class="pill">Daily paper agents</span><span class="pill">MCP server</span>
-    <span class="pill">2026 news in backtests</span><span class="pill">AI-written strategies</span>
-    <span class="pill">Bull / bear LLM debate</span><span class="pill">MIT</span>
-  </div>
+  <p class="note"><a href="leaderboard.html" lang="en">The whole leaderboard: 2022 and 2020, named runs, how each model makes money, and the prompt board</a><a href="zh/leaderboard.html" lang="zh">完整榜单：2022 和 2020 年、实名成绩、每个模型靠什么赚钱、Prompt 榜</a></p>
+  <h3><span lang="en">What the benchmark does that others do not</span><span lang="zh">这个基准和别的不一样的地方</span></h3>
+  <ul class="plain">
+    <li lang="en"><a href="news-backtesting.html">News replayed by publication time</a>. <span>The results replay 65,863 headlines and SEC filings for 2020, 2022 and 2026 by their publication times (licensed, so not distributed: bring your own news). Joined by calendar date, our example signal makes +32 bp a trade; joined by publication time, it loses 6.7 bp.</span></li>
+    <li lang="zh"><a href="zh/news-backtesting.html">按发布时间回放新闻</a>. <span>结论用的是 2020、2022、2026 三年共 65,863 条新闻标题和 SEC 公告，按发布时间回放（有许可限制，不随包分发；可以用你自己的新闻）。同一个信号，按日历日期对齐新闻每笔赚 32 bp，按发布时间对齐每笔亏 6.7 bp。</span></li>
+    <li lang="en"><a href="leaderboard.html">A leaderboard of LLM traders</a>. <span>Llama 3.2, GPT-5.6 Luna, Claude and Gemini trade the same 56 stocks through 2026, the 2022 bear market and the 2020 crash, blind and with names, three seeds each. Scores after each model's training cutoff are ranked, earlier ones listed apart, and every entry replays to the same numbers.</span></li>
+    <li lang="zh"><a href="zh/leaderboard.html">LLM 交易员榜单</a>. <span>Llama 3.2、GPT-5.6 Luna、Claude、Gemini 在 2026 年、2022 年熊市和 2020 年暴跌里交易同样的 56 只股票，盲测和实名各三个种子。训练截止日之后的成绩参与排名，之前的单独列出，每条成绩都能重放核对。</span></li>
+    <li lang="en"><a href="leaderboard.html#prompts">A prompt leaderboard</a>. <span>Which system prompt makes an LLM trade better: personas, risk rules, reasoning first, a focus on news or trend, examples, output formats. Each change is tested on the same periods and seeds, against the noise between seeds.</span></li>
+    <li lang="zh"><a href="zh/leaderboard.html#prompts">Prompt 榜</a>. <span>什么样的系统提示词能让 LLM 交易得更好：角色、风控规则、先写理由、侧重新闻或趋势、示例、输出格式。每处改动都在同样的时段和种子上测，和换种子本来就有的波动比。</span></li>
+  </ul>
 </div></section>
 
 <section id="features"><div class="wrap">
-  <h2><span lang="en">What it does</span><span lang="zh">它能做什么</span></h2>
-  <p class="sub"><span lang="en">Every agent writes down why it said yes or no, so each trade comes with its reasons.</span><span lang="zh">每个智能体都会写下赞成或反对的理由，所以每笔交易都能看到依据。</span></p>
-  <div class="grid">
-    <div class="card"><h3><span lang="en">Macro-aware regimes</span><span lang="zh">看宏观的市场状态</span></h3><p><span lang="en">VIX and its term structure, sector breadth, credit appetite, a fear-and-greed gauge and the FOMC, CPI and jobs-report calendar decide one of four regimes.</span><span lang="zh">根据 VIX 及其期限结构、板块广度、信用利差、恐慌贪婪指数，以及 FOMC、CPI、非农日历，把市场分成四种状态。</span></p></div>
-    <div class="card"><h3><span lang="en">Buy low, sell high</span><span lang="zh">低买高卖</span></h3><p><span lang="en">Pullbacks to EMA 50/100/200, RSI(2) mean reversion, quality dips after an earnings check, breakouts in strong markets; trims winners when they are stretched.</span><span lang="zh">回踩 EMA 50/100/200、RSI(2) 均值回归、财报过关后抄底、强势行情做突破；涨得太远时减仓止盈。</span></p></div>
-    <div class="card"><h3><span lang="en">Risk first</span><span lang="zh">风控优先</span></h3><p><span lang="en">30% cash + T-bill floor, position, sector and speculative caps, volatility-scaled sizes, buying in tranches, Treasury sleeve, drawdown pause, kill switch.</span><span lang="zh">现金加短债 30% 底线，单票、板块、高波动仓位上限，按波动率定仓位，分批建仓，国债仓位，回撤暂停，一键停止。</span></p></div>
-    <div class="card"><h3><span lang="en">No panic selling</span><span lang="zh">不恐慌卖出</span></h3><p><span lang="en">In uncertain or risk-off markets the agent holds and only buys at strong support. Only a disaster the company itself confirms (bankruptcy, restatement) can force an exit.</span><span lang="zh">不确定或避险时只持有，只在强支撑位买入。只有公司自己确认的重大利空（破产、财报重述）才会强制卖出。</span></p></div>
-    <div class="card"><h3><span lang="en">Cross-verified news</span><span lang="zh">交叉验证新闻</span></h3><p><span lang="en">Finviz, Google News, Nasdaq, Seeking Alpha, Yahoo and SEC 8-K filings. Red flags from two independent outlets block new buys; only the company's own 8-K, or its press release confirming earlier reports, can force a sale, so one fake headline or press release cannot.</span><span lang="zh">汇总 Finviz、Google News、Nasdaq、Seeking Alpha、Yahoo 和 SEC 8-K。两家独立媒体确认的风险信号会挡住买入；只有公司自己的 8-K 公告，或者公司通稿证实了先前的报道，才会触发强制卖出，一条假新闻或一份假通稿都带不动它。</span></p></div>
-    <div class="card"><h3><span lang="en">Your own strategies</span><span lang="zh">写你自己的策略</span></h3><p><span lang="en">Write one Python method, then backtest, compare and paper trade it with the same risk engine. Optional bull / bear / judge LLM review with hard bounds.</span><span lang="zh">只要写一个 Python 方法，就能用同一套风控去回测、对比和模拟盘交易。可选的 LLM 多空辩论复核，影响有硬性上限。</span></p></div>
-    <div class="card"><h3><span lang="en">Agents that trade every day</span><span lang="zh">每天自动交易的智能体</span></h3><p><span lang="en">Give any strategy its own paper account. A background job on macOS, Linux or Windows trades every agent once per trading day on free prices, and a leaderboard compares them with SPY.</span><span lang="zh">给任意策略配一个独立的模拟账户。macOS、Linux 或 Windows 上的后台任务每个交易日用免费价格让每个智能体交易一次，排行榜拿它们和 SPY 对比。</span></p></div>
-    <div class="card"><h3><span lang="en">Works with Claude (MCP)</span><span lang="zh">能在 Claude 里用（MCP）</span></h3><p><span lang="en"><code>riskaware mcp</code> lets Claude, Codex, Gemini or any MCP client read the regime, scan, backtest and run the paper agents. Describe a strategy in words and the AI writes it as code and backtests it, checked for look-ahead. No tool can touch a live account.</span><span lang="zh"><code>riskaware mcp</code> 让 Claude、Codex、Gemini 或任何 MCP 客户端查市场状态、扫描、回测和运行模拟盘智能体。用大白话说出策略，AI 把它写成代码并回测，代码会先检查有没有偷看未来。没有任何工具能碰实盘账户。</span></p></div>
-    <div class="card"><h3><span lang="en">News in backtests, no look-ahead</span><span lang="zh">回测带新闻，不偷看未来</span></h3><p><span lang="en">Bring your news: SEC 8-K filings for free, a news API key of your own, or any CSV (the research headlines are licensed and not distributed). Each backtest day sees only what was published before its close, and orders fill the next day.</span><span lang="zh">新闻自己带：SEC 8-K 公告免费，也可以用你自己的新闻 API key 或任意 CSV（研究用的新闻标题有许可限制，不随包分发）。回测每天只能看到收盘前已发布的新闻，第二天才成交。</span></p></div>
-  </div>
+  <h2><span lang="en">What is in the package</span><span lang="zh">包里有什么</span></h2>
+  <p class="sub"><span lang="en">The same strategy objects run in backtests, paper trading and live trading, so what you test is what trades.</span><span lang="zh">回测、模拟盘和实盘用的是同一套策略对象，测的是什么，交易的就是什么。</span></p>
+  <dl class="features">
+    <div><dt><span lang="en">Macro-aware regimes</span><span lang="zh">看宏观的市场状态</span></dt><dd><span lang="en">VIX and its term structure, sector breadth, credit appetite, a fear-and-greed gauge and the FOMC, CPI and jobs-report calendar decide one of four regimes.</span><span lang="zh">根据 VIX 及其期限结构、板块广度、信用利差、恐慌贪婪指数，以及 FOMC、CPI、非农日历，把市场分成四种状态。</span></dd></div>
+    <div><dt><span lang="en">Buy low, sell high</span><span lang="zh">低买高卖</span></dt><dd><span lang="en">Pullbacks to EMA 50/100/200, RSI(2) mean reversion, quality dips after an earnings check, breakouts in strong markets; trims winners when they are stretched.</span><span lang="zh">回踩 EMA 50/100/200、RSI(2) 均值回归、财报过关后抄底、强势行情做突破；涨得太远时减仓止盈。</span></dd></div>
+    <div><dt><span lang="en">Risk first</span><span lang="zh">风控优先</span></dt><dd><span lang="en">30% cash + T-bill floor, position, sector and speculative caps, volatility-scaled sizes, buying in tranches, Treasury sleeve, drawdown pause, kill switch.</span><span lang="zh">现金加短债 30% 底线，单票、板块、高波动仓位上限，按波动率定仓位，分批建仓，国债仓位，回撤暂停，一键停止。</span></dd></div>
+    <div><dt><span lang="en">No panic selling</span><span lang="zh">不恐慌卖出</span></dt><dd><span lang="en">In uncertain or risk-off markets the agent holds and only buys at strong support. Only a disaster the company itself confirms (bankruptcy, restatement) can force an exit.</span><span lang="zh">不确定或避险时只持有，只在强支撑位买入。只有公司自己确认的重大利空（破产、财报重述）才会强制卖出。</span></dd></div>
+    <div><dt><span lang="en">Cross-verified news</span><span lang="zh">交叉验证新闻</span></dt><dd><span lang="en">Finviz, Google News, Nasdaq, Seeking Alpha, Yahoo and SEC 8-K filings. Red flags from two independent outlets block new buys; only the company's own 8-K, or its press release confirming earlier reports, can force a sale, so one fake headline or press release cannot.</span><span lang="zh">汇总 Finviz、Google News、Nasdaq、Seeking Alpha、Yahoo 和 SEC 8-K。两家独立媒体确认的风险信号会挡住买入；只有公司自己的 8-K 公告，或者公司通稿证实了先前的报道，才会触发强制卖出，一条假新闻或一份假通稿都带不动它。</span></dd></div>
+    <div><dt><span lang="en">Your own strategies</span><span lang="zh">写你自己的策略</span></dt><dd><span lang="en">Write one Python method, then backtest, compare and paper trade it with the same risk engine. Optional bull / bear / judge LLM review with hard bounds.</span><span lang="zh">只要写一个 Python 方法，就能用同一套风控去回测、对比和模拟盘交易。可选的 LLM 多空辩论复核，影响有硬性上限。</span></dd></div>
+    <div><dt><span lang="en">Agents that trade every day</span><span lang="zh">每天自动交易的智能体</span></dt><dd><span lang="en">Give any strategy its own paper account. A background job on macOS, Linux or Windows trades every agent once per trading day on free prices, and a leaderboard compares them with SPY.</span><span lang="zh">给任意策略配一个独立的模拟账户。macOS、Linux 或 Windows 上的后台任务每个交易日用免费价格让每个智能体交易一次，排行榜拿它们和 SPY 对比。</span></dd></div>
+    <div><dt><span lang="en">Works with Claude (MCP)</span><span lang="zh">能在 Claude 里用（MCP）</span></dt><dd><span lang="en"><code>riskaware mcp</code> lets Claude, Codex, Gemini or any MCP client read the regime, scan, backtest and run the paper agents. Describe a strategy in words and the AI writes it as code and backtests it, checked for look-ahead. No tool can touch a live account.</span><span lang="zh"><code>riskaware mcp</code> 让 Claude、Codex、Gemini 或任何 MCP 客户端查市场状态、扫描、回测和运行模拟盘智能体。用大白话说出策略，AI 把它写成代码并回测，代码会先检查有没有偷看未来。没有任何工具能碰实盘账户。</span></dd></div>
+    <div><dt><span lang="en">News in backtests, no look-ahead</span><span lang="zh">回测带新闻，不偷看未来</span></dt><dd><span lang="en">Bring your news: SEC 8-K filings for free, a news API key of your own, or any CSV (the research headlines are licensed and not distributed). Each backtest day sees only what was published before its close, and orders fill the next day.</span><span lang="zh">新闻自己带：SEC 8-K 公告免费，也可以用你自己的新闻 API key 或任意 CSV（研究用的新闻标题有许可限制，不随包分发）。回测每天只能看到收盘前已发布的新闻，第二天才成交。</span></dd></div>
+  </dl>
 </div></section>
 
 <section id="agents"><div class="wrap">
@@ -202,33 +245,12 @@ riskaware mcp                          # use them from Claude / 在 Claude 里�
   </div>
 </div></section>
 
-<section id="how"><div class="wrap">
-  <h2><span lang="en">How it works</span><span lang="zh">工作原理</span></h2>
-  <p class="sub"><span lang="en">The same objects run in backtests, paper trading and live trading.</span><span lang="zh">回测、模拟盘和实盘用的是同一套代码。</span></p>
-  <div class="flow">
-    <div class="node"><b><span lang="en">Data</span><span lang="zh">数据</span></b>Yahoo · Finviz · RSS · Fed · BLS</div><span class="arrow">→</span>
-    <div class="node"><b><span lang="en">Agents</span><span lang="zh">智能体</span></b><span lang="en">macro · events · technical · earnings · news</span><span lang="zh">宏观 · 事件 · 技术 · 财报 · 新闻</span></div><span class="arrow">→</span>
-    <div class="node"><b><span lang="en">Strategy</span><span lang="zh">策略</span></b><span lang="en">built-in or yours</span><span lang="zh">内置或自定义</span></div><span class="arrow">→</span>
-    <div class="node"><b><span lang="en">Risk manager</span><span lang="zh">风控</span></b><span lang="en">floor · caps · regime rules</span><span lang="zh">底线 · 上限 · 状态规则</span></div><span class="arrow">→</span>
-    <div class="node"><b><span lang="en">Safety guards</span><span lang="zh">安全开关</span></b><span lang="en">paper by default</span><span lang="zh">默认模拟盘</span></div><span class="arrow">→</span>
-    <div class="node"><b><span lang="en">Broker</span><span lang="zh">券商</span></b>10 adapters</div>
-  </div>
-  <h3 style="margin-top:28px"><span lang="en">What the agent does in each regime</span><span lang="zh">不同市场状态下的做法</span></h3>
-  <div class="table-wrap"><table>
-    <tr><th><span lang="en">Regime</span><span lang="zh">状态</span></th><th><span lang="en">Typical trigger</span><span lang="zh">典型触发条件</span></th><th><span lang="en">Buys</span><span lang="zh">买入</span></th><th><span lang="en">Sells</span><span lang="zh">卖出</span></th><th><span lang="en">Size</span><span lang="zh">仓位</span></th></tr>
-    <tr><td><span class="tag on">RISK-ON</span></td><td><span lang="en">SPY above a rising EMA50 and EMA200, VIX &lt; 20, most sectors above EMA200</span><span lang="zh">SPY 在上行的 EMA50 和 EMA200 之上，VIX &lt; 20，多数板块站上 EMA200</span></td><td><span lang="en">pullbacks, breakouts, dips</span><span lang="zh">回调、突破、抄底</span></td><td><span lang="en">take profit, trend exits</span><span lang="zh">止盈、趋势破位减仓</span></td><td class="num">100%</td></tr>
-    <tr><td><span class="tag neu">NEUTRAL</span></td><td><span lang="en">none of the others</span><span lang="zh">其余情况</span></td><td><span lang="en">EMA support, mean reversion, quality dips</span><span lang="zh">EMA 支撑、均值回归、优质股抄底</span></td><td><span lang="en">take profit</span><span lang="zh">止盈</span></td><td class="num">75%</td></tr>
-    <tr><td><span class="tag unc">UNCERTAIN</span></td><td><span lang="en">FOMC / CPI / jobs-report window, VIX 20–30, fear gauge &lt; 35, downtrend</span><span lang="zh">FOMC、CPI、非农前后，VIX 20–30，恐慌指数 &lt; 35，下跌趋势</span></td><td><span lang="en">EMA100 / EMA200 support only</span><span lang="zh">只在 EMA100 / EMA200 支撑买</span></td><td><span lang="en">none (hold)</span><span lang="zh">不卖（持有）</span></td><td class="num">50%</td></tr>
-    <tr><td><span class="tag off">RISK-OFF</span></td><td><span lang="en">VIX ≥ 30, VIX backwardation below EMA200, credit stress</span><span lang="zh">VIX ≥ 30，跌破 EMA200 且 VIX 期限倒挂，信用紧张</span></td><td><span lang="en">quality dips, broad ETFs, small tranches</span><span lang="zh">只抄优质股和宽基 ETF，小批量</span></td><td><span lang="en">none (hold)</span><span lang="zh">不卖（持有）</span></td><td class="num">35%</td></tr>
-  </table></div>
-</div></section>
-
 <section id="backtest"><div class="wrap">
   <h2><span lang="en">Backtest, 2018 – 2026</span><span lang="zh">回测：2018 – 2026</span></h2>
   <p class="sub"><span lang="en">Built-in strategy, balanced profile, 55 large caps, $100k, signals at the close and fills the next day. Shading shows the regime.</span><span lang="zh">内置策略、平衡档、55 只大盘股、10 万美元，收盘出信号、次日成交。底色表示市场状态。</span></p>
   <img class="chart" lang="en" src="assets/backtest_equity_en.png" alt="Equity curve of the risk-aware strategy versus SPY">
   <img class="chart" lang="zh" src="assets/backtest_equity_zh.png" alt="风险感知策略与 SPY 的净值曲线">
-  <div class="table-wrap" style="margin-top:16px"><table class="num">
+  <div class="table-wrap"><table class="num">
     <tr><th></th><th>risk_aware</th><th>SPY buy &amp; hold</th></tr>
     <tr><td><span lang="en">CAGR</span><span lang="zh">年化收益</span></td><td>10.4%</td><td>14.1%</td></tr>
     <tr><td><span lang="en">Volatility</span><span lang="zh">波动率</span></td><td>9.3%</td><td>19.0%</td></tr>
@@ -238,11 +260,11 @@ riskaware mcp                          # use them from Claude / 在 Claude 里�
     <tr><td><span lang="en">Average stocks / cash + T-bills</span><span lang="zh">平均股票 / 现金加短债</span></td><td>57% / 39%</td><td>100% / 0%</td></tr>
   </table></div>
   <p class="note"><span lang="en">Read this honestly: it earns less than the index in a long bull market and loses about half as much in the bad stretches. The list is today's large caps (survivorship bias), this long run uses no news or fundamentals (2026 with news is below), and past results do not predict future ones. Reproduce it with <code>riskaware backtest --compare buy_and_hold</code>.</span><span lang="zh">要客观地看：在长牛市里它赚得比指数少，跌的时候亏得大约只有指数的一半。股票池是今天的大盘股（有幸存者偏差），这组长期回测没有用新闻和财报数据（2026 年带新闻的结果见下方），过去的表现也不代表未来。用 <code>riskaware backtest --compare buy_and_hold</code> 可以自己复现。</span></p>
-  <h3 id="backtest-2026" style="margin-top:36px"><span lang="en">2026 so far, with news</span><span lang="zh">2026 年至今，带新闻</span></h3>
+  <h3 id="backtest-2026"><span lang="en">2026 so far, with news</span><span lang="zh">2026 年至今，带新闻</span></h3>
   <p class="sub"><span lang="en">The same agent from January 2 to November 11, 2026, reading the 15,542 headlines and 605 SEC filings for these stocks (licensed, not distributed); each day sees only what was out before its close.</span><span lang="zh">同一个智能体回测 2026 年 1 月 2 日到 11 月 11 日，读这些股票的 15,542 条标题和 605 份 SEC 公告（有许可限制，不随包分发）；每天只看当天收盘前已经发布的新闻。</span></p>
   <img class="chart" lang="en" src="assets/backtest_2026_news_en.png" alt="2026 equity and drawdown of the risk-aware agent with news versus SPY">
   <img class="chart" lang="zh" src="assets/backtest_2026_news_zh.png" alt="2026 年带新闻的风险感知智能体与 SPY 的净值和回撤">
-  <div class="table-wrap" style="margin-top:16px"><table class="num">
+  <div class="table-wrap"><table class="num">
     <tr><th></th><th><span lang="en">risk_aware + news</span><span lang="zh">risk_aware + 新闻</span></th><th>SPY buy &amp; hold</th></tr>
     <tr><td><span lang="en">Return</span><span lang="zh">收益</span></td><td>+15.9%</td><td>+12.1%</td></tr>
     <tr><td><span lang="en">Volatility</span><span lang="zh">波动率</span></td><td>8.2%</td><td>14.0%</td></tr>
@@ -251,10 +273,10 @@ riskaware mcp                          # use them from Claude / 在 Claude 里�
     <tr><td><span lang="en">Average stocks / cash + T-bills</span><span lang="zh">平均股票 / 现金加短债</span></td><td>60% / 35%</td><td>100% / 0%</td></tr>
   </table></div>
   <p class="note"><span lang="en">It beat SPY by 3.8 points with 60% of its money in stocks on average, and fell 5.3% in the March sell-off while SPY fell 8.9%. Without news it returned +15.4%. Ten months is a short test. Reproduce it with <code>riskaware backtest --preset megacap --start 2026-01-02 --end 2026-11-11 --news</code>.</span><span lang="zh">它平均只用 60% 的资金持股，收益比 SPY 多 3.8 个百分点；三月那波下跌里它跌了 5.3%，SPY 跌了 8.9%。不带新闻时收益是 +15.4%。十个月的回测时间偏短。用 <code>riskaware backtest --preset megacap --start 2026-01-02 --end 2026-11-11 --news</code> 可以自己复现。</span></p>
-  <h3 id="research-kit" style="margin-top:36px"><span lang="en">Research kit: the frozen 2026 market</span><span lang="zh">研究工具箱：冻结的 2026 年市场</span></h3>
+  <h3 id="research-kit"><span lang="en">Research kit: the frozen 2026 market</span><span lang="zh">研究工具箱：冻结的 2026 年市场</span></h3>
   <p class="sub"><span lang="en">The whole of 2026 ships with the package, point in time: prices since 2024, the VIX term structure, every indicator and regime reading; the results also used 16,945 headlines and SEC filings, which are licensed and not distributed. Each experiment is re-run with a random future after three cut days to prove it never looked ahead, and saved with its data hashes for papers. Over MCP, Claude can test a strategy you describe or trade the year step by step, blind if you like.</span><span lang="zh">整个 2026 年随安装包提供，全部按时间点记录：2024 年以来的价格、VIX 期限结构、每个技术指标和市场状态读数；结论还用了 16,945 条标题和 SEC 公告，这部分有许可限制，不随包分发。每次实验都会把三个切点之后的数据换成随机的再跑一遍，证明它没有偷看未来，并连同数据哈希一起保存，可以直接用于论文。通过 MCP，Claude 可以测试你描述的策略，也可以一步一步把这一年交易一遍，还能盲测。</span></p>
   <img class="chart" src="assets/research_baselines.png" alt="Five swing strategies in 2026, with and without news / 五种波段策略 2026 年的表现，开和不开新闻">
-  <div class="table-wrap" style="margin-top:16px"><table class="num">
+  <div class="table-wrap"><table class="num">
     <tr><th><span lang="en">Swing strategy, 2026</span><span lang="zh">波段策略，2026 年</span></th><th><span lang="en">Without news</span><span lang="zh">不开新闻</span></th><th><span lang="en">With news</span><span lang="zh">开新闻</span></th><th>Sharpe</th><th><span lang="en">Max drawdown</span><span lang="zh">最大回撤</span></th></tr>
     <tr><td><span lang="en">Trend following (EMA20 / EMA50)</span><span lang="zh">趋势跟随（EMA20 / EMA50）</span></td><td>+21.1%</td><td>+19.6%</td><td>1.44</td><td>-4.7%</td></tr>
     <tr><td><span lang="en">Post-news drift (without news: a price jump)</span><span lang="zh">新闻后的惯性（不开新闻：价格异动）</span></td><td>+15.7%</td><td>+4.4%</td><td>1.01</td><td>-9.8%</td></tr>
@@ -298,52 +320,61 @@ class Rsi2Dip(Strategy):
 <section id="brokers"><div class="wrap">
   <h2><span lang="en">Brokers</span><span lang="zh">支持的券商</span></h2>
   <p class="sub"><span lang="en">Paper trading is the default. Live orders need three explicit switches.</span><span lang="zh">默认是模拟盘。实盘下单需要同时打开三个开关。</span></p>
-  <div class="brokers">
-    <div class="broker"><b>Built-in paper</b><span lang="en">no account needed</span><span lang="zh">无需账户</span></div>
-    <div class="broker"><b>Alpaca</b><span lang="en">paper (tested) + live</span><span lang="zh">模拟盘已实测 + 实盘</span></div>
-    <div class="broker"><b>Interactive Brokers</b><span>TWS / IB Gateway</span></div>
-    <div class="broker"><b>Public.com</b><span lang="en">live only</span><span lang="zh">仅实盘</span></div>
-    <div class="broker"><b>Charles Schwab</b><span>Trader API</span></div>
-    <div class="broker"><b>tastytrade</b><span lang="en">sandbox + live</span><span lang="zh">沙盒 + 实盘</span></div>
-    <div class="broker"><b>Tradier</b><span lang="en">sandbox + live</span><span lang="zh">沙盒 + 实盘</span></div>
-    <div class="broker"><b>Futu / moomoo</b><span lang="en">simulate + real (OpenD)</span><span lang="zh">富途牛牛 模拟 + 实盘</span></div>
-    <div class="broker"><b>Tiger Brokers</b><span lang="en">paper + live</span><span lang="zh">老虎证券 模拟 + 实盘</span></div>
-    <div class="broker"><b>Longbridge</b><span lang="en">paper + live</span><span lang="zh">长桥 模拟 + 实盘</span></div>
-  </div>
+  <div class="table-wrap"><table class="brokers">
+    <thead><tr><th><span lang="en">Broker</span><span lang="zh">券商</span></th><th><span lang="en">Accounts</span><span lang="zh">账户</span></th></tr></thead>
+    <tbody>
+      <tr><td>Built-in paper</td><td><span lang="en">no account needed</span><span lang="zh">无需账户</span></td></tr>
+      <tr><td>Alpaca</td><td><span lang="en">paper (tested) + live</span><span lang="zh">模拟盘已实测 + 实盘</span></td></tr>
+      <tr><td>Interactive Brokers</td><td><span>TWS / IB Gateway</span></td></tr>
+      <tr><td>Public.com</td><td><span lang="en">live only</span><span lang="zh">仅实盘</span></td></tr>
+      <tr><td>Charles Schwab</td><td><span>Trader API</span></td></tr>
+      <tr><td>tastytrade</td><td><span lang="en">sandbox + live</span><span lang="zh">沙盒 + 实盘</span></td></tr>
+      <tr><td>Tradier</td><td><span lang="en">sandbox + live</span><span lang="zh">沙盒 + 实盘</span></td></tr>
+      <tr><td>Futu / moomoo</td><td><span lang="en">simulate + real (OpenD)</span><span lang="zh">富途牛牛 模拟 + 实盘</span></td></tr>
+      <tr><td>Tiger Brokers</td><td><span lang="en">paper + live</span><span lang="zh">老虎证券 模拟 + 实盘</span></td></tr>
+      <tr><td>Longbridge</td><td><span lang="en">paper + live</span><span lang="zh">长桥 模拟 + 实盘</span></td></tr>
+    </tbody>
+  </table></div>
 </div></section>
 
 <section id="guides"><div class="wrap">
   <h2><span lang="en">Guides</span><span lang="zh">指南</span></h2>
   <p class="sub"><span lang="en">Longer answers to the questions people search for.</span><span lang="zh">大家常搜的几个问题，这里有更完整的回答。</span></p>
-  <div class="grid">
-    <a class="card" href="news-backtesting.html" lang="en"><h3>News backtesting without look-ahead bias</h3><p>Point-in-time news replay, a 16:00 cutoff, orders at the next open, and a check that proves it.</p></a>
-    <a class="card" href="zh/news-backtesting.html" lang="zh"><h3>新闻回测，不用未来函数</h3><p>按发布时间回放新闻、以 16:00 收盘为界、次日开盘成交，并用防偷看检查证明。</p></a>
-    <a class="card" href="news-factors.html" lang="en"><h3>Do headlines predict returns? Ten news factors</h3><p>Point-in-time tests in 2020, 2022 and 2026, and how much a calendar-date join inflates the IC.</p></a>
-    <a class="card" href="zh/news-factors.html" lang="zh"><h3>新闻标题能预测股价吗？十个新闻因子</h3><p>2020、2022、2026 年按时间点检验，以及按日历日期对齐会把 IC 虚增多少。</p></a>
-    <a class="card" href="leaderboard.html" lang="en"><h3>LLM trading leaderboard</h3><p>LLMs trade six tasks with three seeds; clean and may-remember scores apart, and how each model makes money.</p></a>
-    <a class="card" href="zh/leaderboard.html" lang="zh"><h3>LLM 交易智能体榜单</h3><p>LLM 交易六个任务、三个种子；干净和可能记得的成绩分开，每个模型靠什么赚钱。</p></a>
-    <a class="card" href="llm-trading-benchmarks.html" lang="en"><h3>LLM trading agent benchmarks compared</h3><p>rta-bench-1 next to StockBench, LiveTradeBench, AI-Trader, BlindTrade and four more: news timing, frozen periods, blind runs, training cutoffs.</p></a>
-    <a class="card" href="zh/llm-trading-benchmarks.html" lang="zh"><h3>LLM 交易智能体基准对比</h3><p>rta-bench-1 和 StockBench、LiveTradeBench、AI-Trader、BlindTrade 等八个基准逐项对比：新闻时间、冻结时段、盲测、训练截止日。</p></a>
-    <a class="card" href="point-in-time-market-data.html" lang="en"><h3>Point-in-time market data: 2020, 2022, 2026</h3><p>Daily prices and the VIX term structure, with SHA-256 hashes; the 65,863 headlines behind the results are licensed and not distributed.</p></a>
-    <a class="card" href="zh/point-in-time-market-data.html" lang="zh"><h3>按时间点的美股行情：2020、2022、2026</h3><p>日线和 VIX 期限结构，附 SHA-256 哈希；结论背后的 65,863 条新闻有许可限制，不随包分发。</p></a>
-    <a class="card" href="llm-trading-agents.html" lang="en"><h3>Test LLM trading agents</h3><p>Let any model trade 2026 step by step on point-in-time data, blind if you like, from Python or over MCP.</p></a>
-    <a class="card" href="zh/llm-trading-agents.html" lang="zh"><h3>测试 LLM 交易智能体</h3><p>让任何模型在按时间点记录的数据上一步一步交易 2026 年，可以盲测，支持 Python 和 MCP。</p></a>
-  </div>
+  <ul class="plain">
+    <li lang="en"><a href="news-backtesting.html">News backtesting without look-ahead bias</a>. <span>Point-in-time news replay, a 16:00 cutoff, orders at the next open, and a check that proves it.</span></li>
+    <li lang="zh"><a href="zh/news-backtesting.html">新闻回测，不用未来函数</a>. <span>按发布时间回放新闻、以 16:00 收盘为界、次日开盘成交，并用防偷看检查证明。</span></li>
+    <li lang="en"><a href="news-factors.html">Do headlines predict returns? Ten news factors</a>. <span>Point-in-time tests in 2020, 2022 and 2026, and how much a calendar-date join inflates the IC.</span></li>
+    <li lang="zh"><a href="zh/news-factors.html">新闻标题能预测股价吗？十个新闻因子</a>. <span>2020、2022、2026 年按时间点检验，以及按日历日期对齐会把 IC 虚增多少。</span></li>
+    <li lang="en"><a href="leaderboard.html">LLM trading leaderboard</a>. <span>LLMs trade six tasks with three seeds; clean and may-remember scores apart, and how each model makes money.</span></li>
+    <li lang="zh"><a href="zh/leaderboard.html">LLM 交易智能体榜单</a>. <span>LLM 交易六个任务、三个种子；干净和可能记得的成绩分开，每个模型靠什么赚钱。</span></li>
+    <li lang="en"><a href="llm-trading-benchmarks.html">LLM trading agent benchmarks compared</a>. <span>rta-bench-1 next to StockBench, LiveTradeBench, AI-Trader, BlindTrade and four more: news timing, frozen periods, blind runs, training cutoffs.</span></li>
+    <li lang="zh"><a href="zh/llm-trading-benchmarks.html">LLM 交易智能体基准对比</a>. <span>rta-bench-1 和 StockBench、LiveTradeBench、AI-Trader、BlindTrade 等八个基准逐项对比：新闻时间、冻结时段、盲测、训练截止日。</span></li>
+    <li lang="en"><a href="point-in-time-market-data.html">Point-in-time market data: 2020, 2022, 2026</a>. <span>Daily prices and the VIX term structure, with SHA-256 hashes; the 65,863 headlines behind the results are licensed and not distributed.</span></li>
+    <li lang="zh"><a href="zh/point-in-time-market-data.html">按时间点的美股行情：2020、2022、2026</a>. <span>日线和 VIX 期限结构，附 SHA-256 哈希；结论背后的 65,863 条新闻有许可限制，不随包分发。</span></li>
+    <li lang="en"><a href="llm-trading-agents.html">Test LLM trading agents</a>. <span>Let any model trade 2026 step by step on point-in-time data, blind if you like, from Python or over MCP.</span></li>
+    <li lang="zh"><a href="zh/llm-trading-agents.html">测试 LLM 交易智能体</a>. <span>让任何模型在按时间点记录的数据上一步一步交易 2026 年，可以盲测，支持 Python 和 MCP。</span></li>
+  </ul>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <h2>FAQ</h2>
-  <details><summary><span lang="en">Will it place real trades by itself?</span><span lang="zh">它会自己下实盘单吗？</span></summary><p><span lang="en">No. It starts in paper mode. A live order needs <code>execution.mode: live</code> in the config, the <code>--live</code> flag and a confirmation (or <code>--yes</code>). <code>riskaware halt</code> stops all orders.</span><span lang="zh">不会。默认是模拟盘。实盘需要配置文件里写 <code>execution.mode: live</code>、命令加 <code>--live</code>，并手动确认（或加 <code>--yes</code>）。<code>riskaware halt</code> 可以一键停止所有下单。</span></p></details>
-  <details><summary><span lang="en">Do I need paid data?</span><span lang="zh">需要付费数据吗？</span></summary><p><span lang="en">No. Prices come from Yahoo Finance, news from Finviz and public RSS feeds, calendars from the Federal Reserve, BLS and BEA. You can also load your own CSV files.</span><span lang="zh">不需要。价格来自 Yahoo Finance，新闻来自 Finviz 和公开 RSS，宏观日历来自美联储、BLS 和 BEA。也可以导入自己的 CSV 数据。</span></p></details>
-  <details><summary><span lang="en">Why not sell when the market is scary?</span><span lang="zh">市场吓人的时候为什么不卖？</span></summary><p><span lang="en">Panic selling at the bottom is how long-term investors lose most. Losses are bounded up front by diversification, position caps and the cash floor; the agent uses fear to buy quality at support instead.</span><span lang="zh">长期投资者最大的损失，往往来自在底部恐慌卖出。这个系统事先用分散持仓、仓位上限和现金底线控制住亏损，市场恐慌时反而在支撑位买入优质股。</span></p></details>
-  <details><summary><span lang="en">Is this investment advice?</span><span lang="zh">这是投资建议吗？</span></summary><p><span lang="en">No. It is software for research and education. Markets are risky; trade at your own risk.</span><span lang="zh">不是。这是用于研究和学习的软件。市场有风险，交易后果自负。</span></p></details>
+  <details class="faq"><summary><span lang="en">Will it place real trades by itself?</span><span lang="zh">它会自己下实盘单吗？</span></summary><p><span lang="en">No. It starts in paper mode. A live order needs <code>execution.mode: live</code> in the config, the <code>--live</code> flag and a confirmation (or <code>--yes</code>). <code>riskaware halt</code> stops all orders.</span><span lang="zh">不会。默认是模拟盘。实盘需要配置文件里写 <code>execution.mode: live</code>、命令加 <code>--live</code>，并手动确认（或加 <code>--yes</code>）。<code>riskaware halt</code> 可以一键停止所有下单。</span></p></details>
+  <details class="faq"><summary><span lang="en">Do I need paid data?</span><span lang="zh">需要付费数据吗？</span></summary><p><span lang="en">No. Prices come from Yahoo Finance, news from Finviz and public RSS feeds, calendars from the Federal Reserve, BLS and BEA. You can also load your own CSV files.</span><span lang="zh">不需要。价格来自 Yahoo Finance，新闻来自 Finviz 和公开 RSS，宏观日历来自美联储、BLS 和 BEA。也可以导入自己的 CSV 数据。</span></p></details>
+  <details class="faq"><summary><span lang="en">Why not sell when the market is scary?</span><span lang="zh">市场吓人的时候为什么不卖？</span></summary><p><span lang="en">Panic selling at the bottom is how long-term investors lose most. Losses are bounded up front by diversification, position caps and the cash floor; the agent uses fear to buy quality at support instead.</span><span lang="zh">长期投资者最大的损失，往往来自在底部恐慌卖出。这个系统事先用分散持仓、仓位上限和现金底线控制住亏损，市场恐慌时反而在支撑位买入优质股。</span></p></details>
+  <details class="faq"><summary><span lang="en">Is this investment advice?</span><span lang="zh">这是投资建议吗？</span></summary><p><span lang="en">No. It is software for research and education. Markets are risky; trade at your own risk.</span><span lang="zh">不是。这是用于研究和学习的软件。市场有风险，交易后果自负。</span></p></details>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  <span lang="en">MIT License · Not financial advice · Paper trade first.</span><span lang="zh">MIT 开源协议 · 不构成投资建议 · 请先用模拟盘。</span>
-  · <a href="https://github.com/jackson-cmd/risk-aware-trading-agents">GitHub</a>
-  · <span lang="en"><a href="leaderboard.html">Leaderboard</a> · <a href="news-backtesting.html">News backtesting</a> · <a href="news-factors.html">News factors</a> · <a href="point-in-time-market-data.html">Market data</a> · <a href="llm-trading-agents.html">LLM trading agents</a> · <a href="llm-trading-benchmarks.html">Benchmarks compared</a></span><span lang="zh"><a href="zh/leaderboard.html">模型榜单</a> · <a href="zh/news-backtesting.html">新闻回测</a> · <a href="zh/news-factors.html">新闻因子</a> · <a href="zh/point-in-time-market-data.html">按时间点数据</a> · <a href="zh/llm-trading-agents.html">LLM 交易智能体</a> · <a href="zh/llm-trading-benchmarks.html">基准对比</a></span>
+  <span lang="en">MIT License. Not investment advice; paper trade first.</span><span lang="zh">MIT 开源协议。不构成投资建议，请先用模拟盘。</span>
+  <a href="https://github.com/jackson-cmd/risk-aware-trading-agents">GitHub</a>
+  <a href="market.json"><span lang="en">Today's market as JSON</span><span lang="zh">今日市场 JSON</span></a>
+  <a href="leaderboard.html" lang="en">Leaderboard</a><a href="zh/leaderboard.html" lang="zh">模型榜单</a>
+  <a href="news-backtesting.html" lang="en">News backtesting</a><a href="zh/news-backtesting.html" lang="zh">新闻回测</a>
+  <a href="news-factors.html" lang="en">News factors</a><a href="zh/news-factors.html" lang="zh">新闻因子</a>
+  <a href="point-in-time-market-data.html" lang="en">Market data</a><a href="zh/point-in-time-market-data.html" lang="zh">按时间点数据</a>
+  <a href="llm-trading-agents.html" lang="en">LLM trading agents</a><a href="zh/llm-trading-agents.html" lang="zh">LLM 交易智能体</a>
+  <a href="llm-trading-benchmarks.html" lang="en">Benchmarks compared</a><a href="zh/llm-trading-benchmarks.html" lang="zh">基准对比</a>
 </div></footer>
 
 <script>

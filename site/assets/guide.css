@@ -37,9 +37,9 @@ img.chart{width:100%;border-radius:10px;border:1px solid var(--line);background:
 .btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--line);color:var(--fg);background:var(--card);font-weight:600;font-size:15px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:hover{text-decoration:none;filter:brightness(1.05)}
-.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
-.more a{display:block;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);color:var(--fg)}
-.more a span{display:block;font-size:14px;color:var(--muted)}
+.more{margin-top:10px;max-width:80ch}
+.more a{display:block;border-top:1px solid var(--line);padding:9px 0}
+.more a span{display:block;font-size:15px;color:var(--muted)}
 footer{padding:26px 0 44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 /* Leaderboard pages */
 .wrap.wide{max-width:1080px}
@@ -56,3 +56,19 @@ table.board tr.anchor td{color:var(--muted)}
 table.board td.wrap{white-space:normal;min-width:16em;max-width:30em}
 table.board.compare th{white-space:normal;vertical-align:bottom}table.board.compare td{vertical-align:top}table.board.compare td.wrap{min-width:9em}
 .small{font-size:12px}
+/* Today's market block (home pages) */
+#market .asof{color:var(--muted);font-size:14px;margin:0 0 2px}
+#market h2{margin-top:0}
+#market .stance{font-size:17px;margin:0 0 6px}
+.sw{display:inline-block;width:.75em;height:.75em;border-radius:2px;margin-right:.4em;vertical-align:-.04em}
+.sw.r0{background:var(--green)}.sw.r1{background:#818b98}.sw.r2{background:#bf8700}.sw.r3{background:var(--red)}
+.mkt-cols{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0 4px}
+table.holdings{max-width:520px}table.holdings th{font-size:15px;font-weight:400;color:var(--fg);width:45%}table.holdings td{font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.strip-fig{margin:18px 0 6px}
+svg.strip{display:block;width:100%;height:120px;border-bottom:1px solid var(--line)}
+svg.strip rect{opacity:.22}svg.strip .r0{fill:var(--green)}svg.strip .r1{fill:#818b98}svg.strip .r2{fill:#bf8700}svg.strip .r3{fill:var(--red)}
+svg.strip polyline{stroke:var(--fg);stroke-width:1.5}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--muted)}.ticks span{position:absolute;top:2px;white-space:nowrap}
+.strip-fig figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.legend{display:inline-flex;gap:14px;flex-wrap:wrap;margin-left:6px}
