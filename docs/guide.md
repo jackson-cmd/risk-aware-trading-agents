@@ -84,7 +84,7 @@ print(r.summary()["metrics"], r.leak, r.folder)
 
 ## ✨ Feature tour
 
-The highlights. The guides in [docs/](.) cover every command and setting, and the [website](https://jackson-cmd.github.io/risk-aware-trading-agents/) has longer answers on news backtesting, point-in-time data and LLM agents.
+The highlights. The other guides in this folder cover every command and setting, and the [website](https://jackson-cmd.github.io/risk-aware-trading-agents/) has longer answers on news backtesting, point-in-time data and LLM agents.
 
 ### 🧠 How it works
 

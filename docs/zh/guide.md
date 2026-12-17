@@ -84,7 +84,7 @@ print(r.summary()["metrics"], r.leak, r.folder)
 
 ## ✨ 功能导览
 
-这里只列重点。每个命令和设置都在 [docs/zh/](.) 的指南里；[项目主页](https://jackson-cmd.github.io/risk-aware-trading-agents/?lang=zh)上还有关于新闻回测、按时间点数据和 LLM 智能体的长文。
+这里只列重点。每个命令和设置都在这个文件夹的其他指南里；[项目主页](https://jackson-cmd.github.io/risk-aware-trading-agents/?lang=zh)上还有关于新闻回测、按时间点数据和 LLM 智能体的长文。
 
 ### 🧠 工作原理
 
